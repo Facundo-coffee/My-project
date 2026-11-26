@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SaludJugador : MonoBehaviour
+public class SaludJugador : MonoBehaviour, IDamageable
 {
     [Header("Configuración de Salud")]
     public float vidaMaxima = 100f;

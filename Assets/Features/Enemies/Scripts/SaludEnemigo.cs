@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SaludEnemigo : MonoBehaviour
+public class SaludEnemigo : MonoBehaviour, IDamageable
 {
     [Header("Configuración de Salud")]
     public float vidaMaxima = 50f;

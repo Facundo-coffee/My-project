@@ -1,64 +1,52 @@
-# SDD Handoff Brief: Disparador de Audio Multisonido en `AudioSourceTrigger`
+# SDD Handoff Brief: Enemigo Alma Mula y comportamientos reutilizables en Unity Behavior
 
-> Status: Approved
-> Readiness: Ready for release
-> Updated: 2026-10-27
+> Status: Implementation in progress
+> Readiness: Ready for implementation
+> Updated: 2026-11-24
 
 ## Metadata
 
-- **Spec ID:** `002-audio-trigger-multisonido`
-- **Spec Path:** `.ai/sdd/specs/002-audio-trigger-multisonido/`
-- **Current .status:** `review:done`
-- **Source Inputs:** `.ai/sdd/PLAN.md` (`F05`), `.ai/sdd/specs/002-audio-trigger-multisonido/requirements.md`, `.ai/sdd/specs/002-audio-trigger-multisonido/design.md`, `.ai/sdd/specs/002-audio-trigger-multisonido/tasks.md`
+- **Spec ID:** `004-enemigo-alma-mula`
+- **Spec Path:** `.ai/sdd/specs/004-enemigo-alma-mula/`
+- **Current .status:** `implementation:in-progress`
+- **Source Inputs:** `.ai/sdd/ideas/003-enemigo-alma-mula.md`; `.ai/sdd/PLAN.md` (F10); `.ai/sdd/specs/004-enemigo-alma-mula/requirements.md`; `.ai/sdd/specs/004-enemigo-alma-mula/design.md`; `.ai/sdd/specs/004-enemigo-alma-mula/tasks.md`; `.ai/sdd/specs/004-enemigo-alma-mula/.status`; no strategy brief was used.
 
 ## Product / Feature Summary
 
-- **User / Audience:** Diseñador/animador en Unity Editor y jugador de *Juancito de Adrogué*.
-- **Problem:** `AudioSourceTrigger` solo permitía reproducir el único recurso asignado en el `AudioSource` de `Juancito`, impidiendo disparar contenedores distintos (ej. golpes y pasos) desde `PlaySound` sin pisarse entre sí.
-- **Outcome:** `Juancito` puede disparar múltiples contenedores (`AudioResource`) por nombre desde eventos `PlaySound` superponiéndose sin cortes y manteniendo compatibilidad con animaciones existentes.
-- **Scope:** Evolución del componente `Assets/Scripts/Audio/AudioSourceTrigger.cs` listo para configurar en el Inspector.
-- **Out of Scope:** Extracción manual de `.zip`, creación del contenedor de pasos y edición manual de clips `.anim` en Unity Editor; cambios en `AudioManager`.
+- **User / Audience:** Jugadores de Beat 'em up 2D y diseñadores/desarrolladores de gameplay que componen enemigos en Unity Behavior.
+- **Problem:** El juego solo tiene un enemigo básico de persecución lineal y carece de comportamientos atómicos reutilizables para Alma Mula y futuros enemigos.
+- **Outcome:** Alma Mula jugable (`AlmaMula.asset` + `AlmaMula.prefab`) con ciclo reactivo y 4 acciones atómicas + 3 condiciones reutilizables en Unity Behavior integradas con `LanzadorProyectiles` (Spec 003) y `SaludEnemigo`.
+- **Scope:** Sobrecarga `LanzadorProyectiles.Lanzar(Vector2)`, `BuscadorObjetivoPorTag`, `ControladorEnemigo2D`, 4 `Unity.Behavior.Action`, 3 `Unity.Behavior.Condition`, `AlmaMula.asset`, `AlmaMula.prefab`, verificación de `AlmaMula.controller`, `ValidadorAlmaMulaPlayMode` y `PruebaAlmaMula.unity`.
+- **Out of Scope:** Arena de Plaza Brown, arte/audio nuevo, apuntado diagonal 360°, fases por porcentaje de vida, cambios a `SaludJugador`, `.asmdef`.
 
 ## Requirements Summary
 
-- **Key User Stories:** `US-001`, `US-002`, `US-003`
-- **Must Have Functional Requirements:** `FR-001`, `FR-002`, `FR-003`, `FR-004` (y `FR-005` Should Have)
-- **Important NFRs:** `NFR-001` (Inspector claro en español), `NFR-002` (pool acotado sin fugas), `NFR-003` (preservación de `.meta`/GUID)
-- **Acceptance Notes:** Eventos `PlaySound` vacíos siguen disparando el recurso por defecto o inicial de `Juancito`; claves como `"pasos"` / `"golpes"` no distinguen mayúsculas ni espacios extremos.
+- **Key User Stories:** `US-001`, `US-002`, `US-003`, `US-004`
+- **Must Have Functional Requirements:** `FR-001`–`FR-007`, `FR-009` (`FR-008` Should Have)
+- **Important NFRs:** `NFR-001` estabilidad/anti-ping-pong; `NFR-002` game feel (`P-003`); `NFR-003` modularidad/Vertical Slice (`P-004`).
 
 ## Design Summary
 
-- **Approach:** Catálogo serializado `List<EntradaSonido>` indexado en `Dictionary<string, EntradaSonido>` (`OrdinalIgnoreCase`) + mini-pool acotado de `AudioSource` en el mismo GameObject heredando ajustes de `fuenteBase`.
-- **Components / Modules:** `AudioSourceTrigger` y clase anidada serializable `EntradaSonido`.
-- **Data / State:** `recursoPorDefecto`, `sonidos`, `maxFuentesSimultaneas`, `recursoInicialFuente`, `volumenInicialFuente`, `poolFuentes`.
-- **APIs / Integrations:** `public void PlaySound(string nombreSonido = "")` y `public void PlayDefaultSound()`.
-- **Technical Decisions:** `TD-001` (`AudioResource`), `TD-002` (firma única `PlaySound(string)`), `TD-003` (mini-pool acotado de `AudioSource`).
-- **Risks / Constraints:** Preservar GUID `221b63f03b983bf48b39758f3672b7c6` y cachear recurso/volumen inicial de `fuenteBase`.
+- **Approach:** `ControladorEnemigo2D` + 4 Actions atómicas + 3 Conditions en `Assets/Features/Enemies/Behavior/`, extensión retrocompatible `Lanzar(Vector2)` en `LanzadorProyectiles`, y ensamblado de Alma Mula en `Assets/Features/Enemies/AlmaMula/`.
+- **Technical Decisions:** `TD-001` coordinador liviano; `TD-002` sobrecarga retrocompatible `Lanzar(Vector2)`; `TD-003` cooldowns por clave + `AccionDisponibleCondition`; `TD-004` detención vía `SaludEnemigo.AlMorir`; `TD-005` validación PlayMode local sin `.asmdef`.
 
 ## Implementation Plan
 
-- **Task Source:** `.ai/sdd/specs/002-audio-trigger-multisonido/tasks.md`
-- **Recommended Order:** `T1`
-- **Key Tasks:** `T1`
-- **Likely Files / Areas:** `Assets/Scripts/Audio/AudioSourceTrigger.cs`
+- **Task Source:** `.ai/sdd/specs/004-enemigo-alma-mula/tasks.md`
+- **Recommended Order:** `T1 -> T2 & T3 -> T4 -> T5`
 
 ## Verification Plan
 
 ```text
-Command: dotnet build Assembly-CSharp.csproj -nologo
-Expected: Build succeeded, 0 Error(s), Exit code 0; GUID 221b63f03b983bf48b39758f3672b7c6 intact in AudioSourceTrigger.cs.meta
+Command: dotnet build Assembly-CSharp.csproj -nologo (con validación temporal de compilación de los scripts nuevos)
+Manual: Compilación en Unity Editor; PlayMode en PruebaAlmaMula.unity y PruebaProyectiles.unity.
+Expected: 0 errores de compilación; todos los casos PASS en ambos validadores PlayMode.
 ```
-
-## Review / Release Notes
-
-- **Review Artifact:** `.ai/sdd/specs/002-audio-trigger-multisonido/review.md`
-- **Review Verdict:** Approved
-- **Known Follow-ups:** Si se ejecuta más adelante la spec `001-reestructuracion-feature-folders`, mover `Assets/Scripts/Audio/AudioSourceTrigger.cs` junto con su `.meta` a `Assets/_Core/Audio/`.
 
 ## Handoff Readiness
 
 - **Ready for Implementation:** yes
-- **Ready for QA:** yes
-- **Ready for Release:** yes
+- **Ready for QA:** no
+- **Ready for Release:** no
 - **Blockers:** N/A
-- **Recommended Next Action:** Feature `002-audio-trigger-multisonido` cerrada (`review:done`). Lista para hacer commit en Git.
+- **Recommended Next Action:** Ejecutar T1–T5 con `/sdd-exec`.
