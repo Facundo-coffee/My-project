@@ -24,6 +24,9 @@ public class ValidadorAlmaMulaPlayMode : MonoBehaviour
     {
         yield return null;
 
+        List<GameObject> objetosEscenaPausados = PausarObjetosPreexistentes();
+        yield return null;
+
         yield return ValidarCaso("BuscadorObjetivoPorTag", ValidarBuscadorObjetivoPorTag);
         yield return ValidarCaso("MovimientoAlineacionYRango", ValidarMovimientoAlineacionYRango);
         yield return ValidarCaso("ReposicionamientoObstaculoYCooldown", ValidarReposicionamientoObstaculoYCooldown);
@@ -32,10 +35,54 @@ public class ValidadorAlmaMulaPlayMode : MonoBehaviour
         yield return ValidarCaso("MuerteLimpiaAlmaMula", ValidarMuerteLimpiaAlmaMula);
         yield return ValidarCaso("ReutilizacionEnOtroEnemigo", ValidarReutilizacionEnOtroEnemigo);
 
+        RestaurarObjetosPreexistentes(objetosEscenaPausados);
+
         Debug.Log($"[AlmaMula] RESULTADO FINAL: {casosPasados}/{resultados.Count} casos PASS");
         foreach (string resultado in resultados)
         {
             Debug.Log($"[AlmaMula] {resultado}");
+        }
+    }
+
+    private static List<GameObject> PausarObjetosPreexistentes()
+    {
+        var pausados = new List<GameObject>();
+        string[] tags = { "Player", "Enemigo" };
+
+        for (int t = 0; t < tags.Length; t++)
+        {
+            GameObject[] encontrados;
+            try
+            {
+                encontrados = GameObject.FindGameObjectsWithTag(tags[t]);
+            }
+            catch (UnityException)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < encontrados.Length; i++)
+            {
+                GameObject go = encontrados[i];
+                if (go != null && go.activeSelf && !pausados.Contains(go))
+                {
+                    go.SetActive(false);
+                    pausados.Add(go);
+                }
+            }
+        }
+
+        return pausados;
+    }
+
+    private static void RestaurarObjetosPreexistentes(List<GameObject> pausados)
+    {
+        for (int i = 0; i < pausados.Count; i++)
+        {
+            if (pausados[i] != null)
+            {
+                pausados[i].SetActive(true);
+            }
         }
     }
 
@@ -439,6 +486,7 @@ public class ValidadorAlmaMulaPlayMode : MonoBehaviour
         SetCampoPrivado(lanzador, "duracion", duracion);
         SetCampoPrivado(lanzador, "tagsPermitidos", tags);
         SetCampoPrivado(lanzador, "capasEntorno", (LayerMask)0);
+        SetCampoPrivado(lanzador, "pool", null);
     }
 
     private static void SetCampoPrivado(object instancia, string nombreCampo, object valor)

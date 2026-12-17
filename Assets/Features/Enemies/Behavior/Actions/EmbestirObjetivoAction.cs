@@ -87,10 +87,11 @@ public partial class EmbestirObjetivoAction : Action
         {
             controlador.MirarHacia(objetivoActual.transform.position);
             direccionCarga = new Vector2(controlador.DireccionHorizontal, 0f);
-            controlador.DispararGrito();
-            if (SonidoTelegrafia != null && SonidoTelegrafia.Value != null)
+            controlador.IniciarTelegrafiaEmbestida();
+            AudioClip clipTelegrafia = ObtenerSonidoTelegrafia();
+            if (clipTelegrafia != null)
             {
-                controlador.ReproducirSFX(SonidoTelegrafia.Value);
+                controlador.ReproducirSFX(clipTelegrafia);
             }
         }
         else
@@ -130,7 +131,7 @@ public partial class EmbestirObjetivoAction : Action
     private Status ActualizarTelegrafia()
     {
         temporizadorFase += Time.deltaTime;
-        float durTelegrafia = DuracionTelegrafia != null ? Mathf.Max(0f, DuracionTelegrafia.Value) : 0.45f;
+        float durTelegrafia = ObtenerDuracionTelegrafia();
 
         if (temporizadorFase < durTelegrafia)
         {
@@ -141,9 +142,12 @@ public partial class EmbestirObjetivoAction : Action
         temporizadorFase = 0f;
         distanciaRecorrida = 0f;
 
-        if (SonidoEmbestida != null && SonidoEmbestida.Value != null)
+        controlador?.FinalizarTelegrafiaEmbestida();
+
+        AudioClip clipCarga = ObtenerSonidoEmbestida();
+        if (clipCarga != null)
         {
-            controlador?.ReproducirSFX(SonidoEmbestida.Value);
+            controlador?.ReproducirSFX(clipCarga);
         }
 
         controlador?.SetCaminando(true);
@@ -152,9 +156,9 @@ public partial class EmbestirObjetivoAction : Action
 
     private Status ActualizarCarga()
     {
-        float vel = VelocidadEmbestida != null ? Mathf.Max(0.1f, VelocidadEmbestida.Value) : 10.0f;
-        float distMax = DistanciaMaxima != null ? Mathf.Max(0.2f, DistanciaMaxima.Value) : 6.0f;
-        float durMax = DuracionMaxima != null ? Mathf.Max(0.1f, DuracionMaxima.Value) : 0.8f;
+        float vel = ObtenerVelocidadEmbestida();
+        float distMax = ObtenerDistanciaMaxima();
+        float durMax = ObtenerDuracionMaxima();
 
         float pasoMagnitud = vel * Time.deltaTime;
         float restante = distMax - distanciaRecorrida;
@@ -196,7 +200,7 @@ public partial class EmbestirObjetivoAction : Action
     private Status ActualizarRecuperacion()
     {
         temporizadorFase += Time.deltaTime;
-        float durRec = DuracionRecuperacion != null ? Mathf.Max(0f, DuracionRecuperacion.Value) : 0.5f;
+        float durRec = ObtenerDuracionRecuperacion();
 
         if (temporizadorFase < durRec)
         {
@@ -208,13 +212,13 @@ public partial class EmbestirObjetivoAction : Action
 
     private void AplicarDanoPorContacto()
     {
-        float dano = Dano != null ? Mathf.Max(0f, Dano.Value) : 15.0f;
+        float dano = ObtenerDano();
         if (dano <= 0f)
         {
             return;
         }
 
-        float radio = RadioImpacto != null ? Mathf.Max(0.1f, RadioImpacto.Value) : 0.6f;
+        float radio = ObtenerRadioImpacto();
         Vector2 centro = controlador != null ? controlador.PosicionActual : (Vector2)Self.Value.transform.position;
         string tagPermitido = TagObjetivo != null ? TagObjetivo.Value : BuscadorObjetivoPorTag.TagPorDefecto;
 
@@ -280,11 +284,12 @@ public partial class EmbestirObjetivoAction : Action
     protected override void OnEnd()
     {
         receptoresDanados.Clear();
+        controlador?.FinalizarTelegrafiaEmbestida();
         controlador?.DetenerMovimiento();
 
         if (iniciada)
         {
-            float cd = Cooldown != null ? Mathf.Max(0f, Cooldown.Value) : 3.5f;
+            float cd = ObtenerCooldown();
             if (controlador != null)
             {
                 controlador.IniciarCooldown(ObtenerClaveCooldown(), cd);
@@ -297,6 +302,48 @@ public partial class EmbestirObjetivoAction : Action
 
         iniciada = false;
     }
+
+    private bool UsarInspector => controlador != null && controlador.SobrescribirEmbestidaDesdeInspector;
+
+    private float ObtenerDuracionTelegrafia() => UsarInspector
+        ? Mathf.Max(0f, controlador.EmbestidaDuracionTelegrafia)
+        : (DuracionTelegrafia != null ? Mathf.Max(0f, DuracionTelegrafia.Value) : 0.45f);
+
+    private float ObtenerVelocidadEmbestida() => UsarInspector
+        ? Mathf.Max(0.1f, controlador.EmbestidaVelocidad)
+        : (VelocidadEmbestida != null ? Mathf.Max(0.1f, VelocidadEmbestida.Value) : 10.0f);
+
+    private float ObtenerDistanciaMaxima() => UsarInspector
+        ? Mathf.Max(0.2f, controlador.EmbestidaDistanciaMaxima)
+        : (DistanciaMaxima != null ? Mathf.Max(0.2f, DistanciaMaxima.Value) : 6.0f);
+
+    private float ObtenerDuracionMaxima() => UsarInspector
+        ? Mathf.Max(0.1f, controlador.EmbestidaDuracionMaxima)
+        : (DuracionMaxima != null ? Mathf.Max(0.1f, DuracionMaxima.Value) : 0.8f);
+
+    private float ObtenerDano() => UsarInspector
+        ? Mathf.Max(0f, controlador.EmbestidaDano)
+        : (Dano != null ? Mathf.Max(0f, Dano.Value) : 15.0f);
+
+    private float ObtenerRadioImpacto() => UsarInspector
+        ? Mathf.Max(0.1f, controlador.EmbestidaRadioImpacto)
+        : (RadioImpacto != null ? Mathf.Max(0.1f, RadioImpacto.Value) : 0.6f);
+
+    private float ObtenerDuracionRecuperacion() => UsarInspector
+        ? Mathf.Max(0f, controlador.EmbestidaDuracionRecuperacion)
+        : (DuracionRecuperacion != null ? Mathf.Max(0f, DuracionRecuperacion.Value) : 0.5f);
+
+    private float ObtenerCooldown() => UsarInspector
+        ? Mathf.Max(0f, controlador.EmbestidaCooldown)
+        : (Cooldown != null ? Mathf.Max(0f, Cooldown.Value) : 3.5f);
+
+    private AudioClip ObtenerSonidoTelegrafia() => UsarInspector && controlador.EmbestidaSonidoTelegrafia != null
+        ? controlador.EmbestidaSonidoTelegrafia
+        : (SonidoTelegrafia != null ? SonidoTelegrafia.Value : null);
+
+    private AudioClip ObtenerSonidoEmbestida() => UsarInspector && controlador.EmbestidaSonidoCarga != null
+        ? controlador.EmbestidaSonidoCarga
+        : (SonidoEmbestida != null ? SonidoEmbestida.Value : null);
 
     private string ObtenerClaveCooldown()
     {

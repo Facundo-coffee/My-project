@@ -30,7 +30,10 @@ public class LanzadorProyectiles : MonoBehaviour
 
     private void Awake()
     {
-        CrearPool();
+        if (prefabProyectil != null)
+        {
+            CrearPool();
+        }
     }
 
     private void OnDestroy()

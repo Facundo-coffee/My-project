@@ -11,9 +11,6 @@ public class SaludJugador : MonoBehaviour, IDamageable
     [Header("Configuración de UI")]
     public GameObject textoGameOver; // Arrastra tu texto de UI aquí desde la jerarquía
 
-    [Header("Configuración de Daño")]
-    [Tooltip("Cantidad de vida que pierde por segundo mientras el enemigo lo toca")]
-    public float danoPorSegundo = 25f;
     [Header("Cooldown y Sacudida al recibir daño")]
     [Tooltip("Tiempo mínimo entre daños consecutivos")]
     public float cooldownRecibirDano = 0.5f;
@@ -39,14 +36,6 @@ public class SaludJugador : MonoBehaviour, IDamageable
         if (textoGameOver != null)
         {
             textoGameOver.SetActive(false);
-        }
-    }
-
-    private void OnTriggerStay2D(Collider2D collision)
-    {
-        if (collision.CompareTag("Enemigo"))
-        {
-            RecibirDano(danoPorSegundo * Time.deltaTime);
         }
     }
 
