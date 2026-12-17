@@ -24,7 +24,8 @@
   - Los fondos y tilesets de escenarios compartidos residen en `Assets/Environment/`.
 - **Composición sobre Herencia:** Entidades como el Jugador o los Enemigos están formadas por múltiples componentes independientes adosados al mismo GameObject (`Rigidbody2D`, `Collider2D`, scripts de control, scripts de salud).
 - **Manejo de Salud y Daño:**
-  - Interfaz común de interacción: Scripts de salud implementan `RecibirDano(float)` y emiten señales visuales (tambaleo, cambio temporal a color rojo, muerte con desvanecimiento alfa gradual).
+  - Interfaz común de interacción: Scripts de salud implementan `IDamageable.RecibirDano(float)` y emiten señales visuales (tambaleo, cambio temporal a color rojo, muerte con desvanecimiento alfa gradual).
+  - **Sin daño pasivo por colisión en el jugador:** `SaludJugador` solo recibe daño explícito invocado mediante `IDamageable.RecibirDano(float)` desde ataques enemigos activos (ej. embestidas, golpes) y proyectiles; el simple contacto físico con un enemigo no debe restar vida.
   - Colisiones por capas (`LayerMask`) y etiquetas (`Tag`) oficiales:
     - Tag `Player` para Juancito.
     - Tag `Enemigo` para criaturas y rivales.
@@ -46,5 +47,9 @@
 ## Workflow & Git Rules
 
 - **Archivos `.meta` de Unity:** Todo archivo o carpeta nuevo debe conservar su correspondiente archivo `.meta` con su GUID único sincronizado en Git.
-- **Assets de Arte:** Los archivos maestros `.ase` (Aseprite) se almacenan en su respectiva feature (`Features/<Feature>/Sprites/`) o en `Assets/Environment/` para escenarios compartidos.
-- **Commits Claros:** Separar cambios de código C# de modificaciones masivas a escenas o binarios.
+- **Assets de Arte:**
+  - Seguir el flujo y estándares definidos en `.ai/steering/art-pipeline.md` (MCP `aseprite` + `/pixel-art-sprites`).
+  - Las entidades nuevas utilizan un único archivo maestro `.aseprite` multi-tag en `PascalCase` sin espacios ni acentos (ej. `Segundo.aseprite`, con tags `Idle`, `Walk`, `Attack`, `Hurt`, `Death`) almacenado en `Assets/Features/<Feature>/Sprites/` o `Animations/`, o en `Assets/Environment/` para escenarios compartidos.
+  - Todo sprite nuevo o migrado debe respetar densidad de píxeles uniforme (`Transform.localScale = (1, 1, 1)` + PPU canónico; volteo horizontal vía `SpriteRenderer.flipX` y arte base mirando a `+X`).
+  - Prohibido guardar GIFs o PNGs de preview temporales dentro de `Assets/`.
+- **Commits Claros:** Separar cambios de código C# de commits de arte Aseprite o modificaciones masivas a escenas/binarios.
