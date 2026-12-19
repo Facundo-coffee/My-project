@@ -5,12 +5,14 @@ public class AnimacionJugador : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private Movimiento2D movimiento;
-    [SerializeField] private CombateJugador combate;
+    [SerializeField] private ControladorAccionesJugador controlador;
     [SerializeField] private Animator animator;
 
     [Header("Parámetros de Animator")]
     [SerializeField] private string parametroEstaCaminando = "EstaCaminando";
     [SerializeField] private string triggerAtaque = "Ataque";
+    [SerializeField] private string triggerAtaquePesado = "AtaquePesado";
+    [SerializeField] private string triggerDefensivo = "Defensivo";
 
     private IDisposable bloqueoMovimiento;
 
@@ -22,9 +24,9 @@ public class AnimacionJugador : MonoBehaviour
             ActualizarEstadoCaminando(movimiento.EstaCaminando);
         }
 
-        if (combate != null)
+        if (controlador != null)
         {
-            combate.AtaqueIniciado += ActivarTriggerAtaque;
+            controlador.AccionIniciada += ActivarTriggerAccion;
         }
     }
 
@@ -35,9 +37,9 @@ public class AnimacionJugador : MonoBehaviour
             movimiento.EstadoCaminandoCambiado -= ActualizarEstadoCaminando;
         }
 
-        if (combate != null)
+        if (controlador != null)
         {
-            combate.AtaqueIniciado -= ActivarTriggerAtaque;
+            controlador.AccionIniciada -= ActivarTriggerAccion;
         }
 
         FinalizarAtaque();
@@ -51,22 +53,38 @@ public class AnimacionJugador : MonoBehaviour
         }
     }
 
-    private void ActivarTriggerAtaque()
+    private void ActivarTriggerAccion(TipoAccion accion)
     {
-        if (animator != null && !string.IsNullOrEmpty(triggerAtaque))
+        string trigger = accion == TipoAccion.Pesado
+            ? triggerAtaquePesado
+            : accion == TipoAccion.Defensivo
+                ? triggerDefensivo
+                : triggerAtaque;
+
+        if (animator != null && !string.IsNullOrEmpty(trigger))
         {
             if (bloqueoMovimiento == null && movimiento != null)
             {
                 bloqueoMovimiento = movimiento.SolicitarBloqueoMovimiento();
             }
 
-            animator.SetTrigger(triggerAtaque);
+            animator.SetTrigger(trigger);
         }
     }
 
     public void FinalizarAtaque()
     {
+        FinalizarAccion(TipoAccion.Ligero);
+    }
+
+    public void FinalizarAccion(TipoAccion accion)
+    {
         bloqueoMovimiento?.Dispose();
         bloqueoMovimiento = null;
+
+        if (controlador != null)
+        {
+            controlador.FinalizarAccion(accion);
+        }
     }
 }

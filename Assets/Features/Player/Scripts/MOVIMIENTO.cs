@@ -8,8 +8,14 @@ public class Movimiento2D : MonoBehaviour
     [Header("Configuración")]
     public float velocidad = 5f;
 
+    [Header("Orientación Visual")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Transform controladorAtaque;
+    [SerializeField] private bool spriteMiraDerechaPorDefecto = true;
+
     public event Action<bool> EstadoCaminandoCambiado;
     public bool EstaCaminando { get; private set; }
+    public int DireccionHorizontal => mirandoDerecha ? 1 : -1;
 
     private readonly HashSet<object> bloqueosMovimiento = new HashSet<object>();
 
@@ -17,6 +23,7 @@ public class Movimiento2D : MonoBehaviour
     private Vector2 movimiento;
     private Vector2 entradaMovimiento;
     private bool mirandoDerecha = true;
+    private float offsetAtaqueBaseX;
     private InputSystem_Actions inputActions;
     private InputAction moveAction;
 
@@ -60,6 +67,14 @@ public class Movimiento2D : MonoBehaviour
     {
         inputActions = new InputSystem_Actions();
         moveAction = inputActions.Player.Move;
+
+        ResolverReferenciasVisuales();
+        if (controladorAtaque != null)
+        {
+            offsetAtaqueBaseX = Mathf.Abs(controladorAtaque.localPosition.x);
+        }
+
+        AplicarOrientacionVisual();
     }
 
     void OnEnable()
@@ -103,12 +118,47 @@ public class Movimiento2D : MonoBehaviour
         rb.MovePosition(rb.position + movimiento * velocidad * Time.fixedDeltaTime);
     }
 
+    private void ResolverReferenciasVisuales()
+    {
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        if (controladorAtaque == null)
+        {
+            CombateJugador combate = GetComponent<CombateJugador>();
+            if (combate != null)
+            {
+                controladorAtaque = combate.controladorAtaque;
+            }
+        }
+    }
+
     private void Voltear()
     {
         mirandoDerecha = !mirandoDerecha;
-        Vector3 escala = transform.localScale;
-        escala.x *= -1; // Invierte el eje X
-        transform.localScale = escala;
+        AplicarOrientacionVisual();
+    }
+
+    private void AplicarOrientacionVisual()
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.flipX = spriteMiraDerechaPorDefecto ? !mirandoDerecha : mirandoDerecha;
+        }
+
+        if (controladorAtaque != null)
+        {
+            Vector3 posicionLocal = controladorAtaque.localPosition;
+            posicionLocal.x = Mathf.Abs(offsetAtaqueBaseX) * DireccionHorizontal;
+            controladorAtaque.localPosition = posicionLocal;
+        }
     }
 
     private void ActualizarEstadoCaminando(bool estaCaminando)

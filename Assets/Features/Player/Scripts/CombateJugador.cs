@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using System.Collections;
 
 public class CombateJugador : MonoBehaviour
@@ -22,44 +21,15 @@ public class CombateJugador : MonoBehaviour
     public float tiempoEntreAtaques = 0.5f;
     private float tiempoSiguienteAtaque = 0f;
     public event Action AtaqueIniciado;
-    private InputSystem_Actions inputActions;
-    private InputAction attackAction;
 
-    void Awake()
+    public void Atacar()
     {
-        inputActions = new InputSystem_Actions();
-        attackAction = inputActions.Player.Attack;
-    }
-
-    void OnEnable()
-    {
-        inputActions?.Player.Enable();
-    }
-
-    void OnDisable()
-    {
-        inputActions?.Player.Disable();
-    }
-
-    void OnDestroy()
-    {
-        inputActions?.Dispose();
-    }
-
-    void Update()
-    {
-        if (Time.time >= tiempoSiguienteAtaque)
+        if (Time.time < tiempoSiguienteAtaque)
         {
-            if (attackAction.WasPressedThisFrame())
-            {
-                Atacar();
-                tiempoSiguienteAtaque = Time.time + tiempoEntreAtaques;
-            }
+            return;
         }
-    }
 
-    private void Atacar()
-    {
+        tiempoSiguienteAtaque = Time.time + tiempoEntreAtaques;
         AtaqueIniciado?.Invoke();
 
         if (efectoAtaque != null && controladorAtaque != null)
