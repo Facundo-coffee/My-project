@@ -60,7 +60,7 @@ El alcance reutiliza el ecosistema ya existente de enemigos (`ControladorEnemigo
 
 **Criterios de aceptación:**
 
-- [ ] Las dos variantes comparten silueta pero se distinguen por recolor y por un detalle distintivo (orbe/runa) en la variante de proyectil.
+- [ ] Las dos variantes comparten diseño corporal base pero se distinguen por recolor y por un detalle distintivo (orbe/runa) en la variante de proyectil; sus poses de ataque son diferentes.
 - [ ] El espectro aparece con un desvanecimiento de entrada (fade-in) y, al morir, se desvanece (fade-out) y deja de actuar sin daño residual ni errores.
 
 ### Functional Requirements
@@ -86,7 +86,7 @@ SO THAT el golpe sea legible y justo.
 #### FR-003: Variante de proyectil — Must Have
 
 WHEN el espectro de proyectil está activo con un objetivo válido  
-THE SYSTEM SHALL mantener distancia alineándose verticalmente (reutilizando `BuscarYPosicionarObjetivoAction` con `PriorizarAlineacionVertical = true`) y disparar en horizontal reutilizando `DispararProyectilAction` sobre `LanzadorProyectiles`  
+THE SYSTEM SHALL mantener distancia alineándose verticalmente (reutilizando `BuscarYPosicionarObjetivoAction` con `PriorizarAlineacionVertical = true`), retirarse mediante `ReposicionarDeObjetivoAction` cuando el objetivo esté demasiado cerca y disparar en horizontal reutilizando `DispararProyectilAction` sobre `LanzadorProyectiles`
 SO THAT el proyectil respete las reglas de daño, tags, exclusión del emisor y pool de la Spec 003 sin duplicar lógica.
 
 #### FR-004: Distinción visual entre variantes — Must Have
@@ -143,7 +143,7 @@ SO THAT el impacto se perciba de inmediato.
 
 - Luz Mala como enemigo combatible/derrotable y su IA de invocación de lacayos (futuro).
 - Lógica de spawn automático de espectros por la Luz Mala en gameplay: los lacayos se colocan por diseño de nivel.
-- Reposicionamiento/retirada y embestida en los espectros (pertenecen a Alma Mula, Spec 004).
+- Embestida en los espectros y retirada del espectro melee. La variante de proyectil sí reutiliza la retirada existente cuando el objetivo está demasiado cerca (`D-013`).
 - Proyectiles diagonales o teledirigidos.
 - Patrones por fases de salud.
 - Producción de audio nuevo (solo cablear clips opcionales si existen).
@@ -153,7 +153,8 @@ SO THAT el impacto se perciba de inmediato.
 
 #### D-001: Behavior Graphs compuestos + una acción atómica nueva
 
-**Decision:** Componer cada variante como un Behavior Graph que reutiliza `BuscarYPosicionarObjetivoAction`, `DispararProyectilAction` y `ObjetivoEnRangoCondition`, agregando una única acción nueva `AtacarCuerpoACuerpoAction` para el melee.  
+**Decision:** Componer cada variante como un Behavior Graph que reutiliza `BuscarYPosicionarObjetivoAction`, `DispararProyectilAction` y `ObjetivoEnRangoCondition`; la variante de proyectil también reutiliza `ReposicionarDeObjetivoAction` para retirarse. Se agrega una única acción nueva `AtacarCuerpoACuerpoAction` para el melee.
+
 **Reason:** Maximiza el reuso del ecosistema existente (Spec 004) y mantiene a los espectros como enemigos simples y consistentes, sin inventar un script monolítico nuevo.  
 **Source:** Dirección A confirmada en `/sdd-game-idea`.  
 **Impacts:** US-002, US-003, FR-002, FR-003, NFR-003, tasks T4–T6.
@@ -186,9 +187,10 @@ SO THAT el impacto se perciba de inmediato.
 **Source:** lectura directa de `LanzadorProyectiles.cs` y `DispararProyectilAction.cs`.  
 **Impacts:** FR-003, US-003, task T6.
 
-#### D-006: Distinción por recolor + detalle, lienzo compartido
+#### D-006: Distinción por recolor + detalle, escala compartida
 
-**Decision:** Mismo lienzo `64x64`; variante melee con paleta fría (espectral azul/violeta), variante de proyectil con paleta cálida (ámbar/verde) + un orbe/runa flotante dibujado en el sprite.  
+**Decision:** La referencia de escala es `64x64`, ampliable cuando una pose lo requiera; variante melee con paleta fría (espectral azul/violeta), variante de proyectil con paleta cálida (ámbar/verde) + un orbe/runa flotante detrás del personaje.
+
 **Reason:** Legibilidad inmediata en oleada sin duplicar la silueta ni romper densidad.  
 **Source:** Q de exploración "distinción visual".  
 **Impacts:** FR-004, US-004, tasks T1–T2.
@@ -202,11 +204,66 @@ SO THAT el impacto se perciba de inmediato.
 
 #### D-008: Arte base asistido por difusión con gate de aprobación y limpieza Aseprite
 
-**Decision:** Para los sprites de esta feature (Espectro melee, EspectroProyectil y LuzMala), se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similar), seguido de un **gate de aprobación explícita del usuario** sobre el concepto, y finalizar adaptando/recortando/cuantizando/limpiando al lenguaje pixel art en Aseprite; las salidas crudas de difusión se mantienen **fuera de `Assets/`**.  
+**Decision:** Para los sprites de esta feature (Espectro melee, EspectroProyectil y LuzMala), se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similar), seguido de un **gate de aprobación explícita del usuario** sobre el concepto. La adaptación puede producir primero PNG de trabajo a resolución nativa; el acabado final se conserva en Aseprite. Las salidas crudas de difusión se mantienen **fuera de `Assets/`**.
+
 **Reason:** El usuario solicitó incorporar este flujo híbrido al diseño de sprites; agiliza la exploración de conceptos manteniendo el control de calidad final en Aseprite.  
 **Source:** Instrucción directa del usuario (cambio solicitado sobre esta spec).  
 **Impacts:** FR-004, FR-006, tareas T1–T3, §3.6.  
 **Note:** Extiende el alcance de `P-006` (que hoy habilita difusión para retratos close-up e ilustraciones de UI) a sprites de gameplay; se recomienda reflejarlo en `.ai/steering/principles.md` y `.ai/steering/art-pipeline.md` en una actualización de steering aparte.
+
+#### D-009: PNG nativos primero; maestros Aseprite con gate humano
+
+**Decision:** Producir las poses y animaciones como PNG de trabajo a densidad nativa, con lienzo adecuado a cada pose y con orden y duraciones documentados. Tras aprobar cada PNG base, generar sus frames; luego T9 ensamblará los tres maestros `.aseprite` y requerirá validación humana explícita antes de la integración.
+
+**Reason:** El MCP de Aseprite no está disponible de forma fiable y no debe bloquear la preparación del arte.
+
+**Verification:** Conservar los controles de arte y animación; usar MCP cuando esté disponible o registrar comprobaciones manuales/equivalentes cuando no lo esté. La aprobación visual no reemplaza la verificación técnica ni la importación posterior en Unity.
+
+**Source:** Instrucción directa del usuario.
+
+**Impacts:** T1–T3, T6–T7, T9, §§3.6 y 3.9.
+
+#### D-010: Gestos de ataque diferenciados
+
+**Decision:** El melee levanta una garra y avanza visualmente hacia el enemigo durante el rasguño, incluso fuera del cuadrado de referencia, sin escalar el personaje. La variante de proyectil termina su animación con ambos brazos extendidos, siguiendo la imagen de referencia aceptada por el usuario, y con el orbe detrás. El proyectil no se dibuja en los frames: se agrega en Unity. El orbe es un distintivo del personaje, no el proyectil lanzado.
+
+**Reason:** El usuario solicitó ataques más expresivos y diferenciados sin deformar brazos ni manos.
+
+**Impacts:** FR-004, T1–T2 y §3.6. El diseño corporal y las poses `Idle`/`Walk` siguen compartidos; `Attack` usa poses específicas por variante.
+
+#### D-011: Lienzo ampliable sin cambiar la densidad
+
+**Decision:** `64x64` es una referencia para las proporciones del diseño base, no un límite estricto para las poses. Ampliar el lienzo cuando un ataque, brazo o aura lo necesite sin reducir, estirar ni reescalar el personaje; conservar PPU y densidad de píxeles.
+
+**Assembly:** Un archivo `.aseprite` tiene un lienzo común para todos sus frames. Al ensamblar PNG de distintos tamaños, usar un lienzo que contenga todas las poses, completar con transparencia y documentar los offsets para conservar el mismo anclaje corporal y pivote entre frames. Verificar después la alineación en Unity.
+
+**Source:** Aclaración directa del usuario.
+
+**Impacts:** D-006, D-009, T1–T3, T9 y §3.6.
+
+#### D-012: Integración funcional antes del arte final
+
+**Decision:** Preparar scripts, behaviors, prefabs y pruebas sin esperar los maestros `.aseprite`, usando referencias visuales provisionales cuando sean necesarias. La creación de los maestros, su gate humano y la validación de sprites y animaciones en Unity permanecen pendientes.
+
+**Source:** Instrucción directa del usuario.
+
+**Impacts:** T4–T9. El gate de T9 sigue siendo obligatorio antes de dar por finalizada la integración visual.
+
+#### D-013: Retirada del espectro de proyectil
+
+**Decision:** Si el objetivo entra en el rango mínimo, la variante de proyectil reutiliza `ReposicionarDeObjetivoAction` para alejarse cuando sea posible. La retirada está sujeta a obstáculos y cooldown; no se agrega al melee.
+
+**Reason:** El usuario confirmó que el lanzador debe retroceder al acercarse el jugador, resolviendo la discrepancia entre FR-003 y la exclusión anterior.
+
+**Impacts:** FR-003, T6 y T8.
+
+#### D-014: Fade de muerte desde el alpha actual
+
+**Decision:** Corregir `SaludEnemigo` para que el flash conserve el alpha vigente y el fade-out comience desde ese valor, sin restaurar una opacidad obsoleta al terminar el flash.
+
+**Reason:** El usuario autorizó modificar el componente compartido y probar regresiones; morir durante el fade-in no debe producir un salto a opaco.
+
+**Impacts:** FR-005 y T10; probar también enemigos existentes.
 
 ### Questions
 
@@ -233,7 +290,7 @@ SO THAT el impacto se perciba de inmediato.
 Los espectros se ensamblan como prefabs de composición (`ControladorEnemigo2D` + `SaludEnemigo` + `Rigidbody2D`/`Collider2D` + `BehaviorGraphAgent` + `Animator`; la variante de proyectil añade `LanzadorProyectiles`). Cada variante usa su propio Behavior Graph:
 
 - **Melee:** `Selector[ ObjetivoEnRangoCondition → AtacarCuerpoACuerpoAction ; BuscarYPosicionarObjetivoAction ]` (persigue con `PriorizarAlineacionVertical = false` y `RangoDeseado` corto).
-- **Proyectil:** `Selector[ (ObjetivoAlineadoVerticalmenteCondition + AccionDisponibleCondition) → DispararProyectilAction ; BuscarYPosicionarObjetivoAction ]` (mantiene distancia con `PriorizarAlineacionVertical = true`).
+- **Proyectil:** selector con reevaluación de prioridades: si el objetivo está dentro del rango mínimo y la retirada está disponible → `ReposicionarDeObjetivoAction`; si está alineado, en rango y el disparo está disponible → `DispararProyectilAction`; en otro caso → `BuscarYPosicionarObjetivoAction` con `PriorizarAlineacionVertical = true`. Las guardas compuestas deben exigir todas sus condiciones.
 
 Se agrega **una** acción atómica nueva (`AtacarCuerpoACuerpoAction`) en la carpeta compartida de enemigos y un helper `AparicionEspectro` (fade-in). No se modifica ningún archivo de Spec 003 ni el `ControladorEnemigo2D` existente.
 
@@ -301,29 +358,30 @@ Se reutilizan sin modificar: `ControladorEnemigo2D`, `SaludEnemigo`, `LanzadorPr
 
 ### 3.6 Asset & Animation Contract
 
-**Flujo de arte (híbrido, ver `D-008`):** concepto/arte base por difusión (Nano Banana / GPT / similar) → **gate de aprobación del usuario** → adaptación/cuantización/limpieza a pixel art en Aseprite → Quality Gates MCP. Las salidas crudas de difusión quedan fuera de `Assets/` (no se commitean).
+**Flujo de arte (ver `D-008`, `D-009` y `D-012`):** concepto aprobado → PNG base a resolución nativa y aprobación visual → PNG por frame con orden y duraciones → ensamblado en `.aseprite` → controles de calidad y **gate humano** → integración visual definitiva en Unity. La integración funcional puede prepararse antes del arte final. Las salidas crudas de difusión, PNG y previews de trabajo quedan fuera de `Assets/` (no se commitean).
 
 #### Espectro (melee y proyectil)
 
 - **Archivo destino:** `Assets/Features/Enemies/Espectros/Sprites/Espectro.aseprite` y `EspectroProyectil.aseprite`
-- **Lienzo y proporción:** `64x64` px (referencia Juancito ~52 px; densidad 1:1, mirando a `+X`)
+- **Lienzo y proporción:** `64x64` px como referencia del diseño base (Juancito ~52 px; densidad 1:1, mirando a `+X`). Las poses pueden requerir lienzos mayores; conservar la escala y el anclaje del personaje (`D-011`).
 - **PPU / Escala en Prefab:** PPU canónico (16) | `Transform.localScale = (1, 1, 1)` | volteo por `SpriteRenderer.flipX`
 - **Pivote:** `Bottom Center`
 - **Silueta:** espíritu flotante con cuerpo inferior ondulado (cola de espectro, sin piernas definidas)
 - **Paleta (máx. ~10 colores):**
   - Melee (fría): contorno violeta oscuro + cuerpo azul/violeta + luz cian
-  - Proyectil (cálida): recolor a ámbar/verde + orbe/runa flotante destacado
+  - Proyectil (cálida): recolor a ámbar/verde + orbe/runa flotante destacado detrás del personaje
 - **Tags y Timings:**
   - `Idle`: 4 frames (~220 ms, loop/pingpong)
   - `Walk`: 6 frames (~120 ms, loop)
-  - `Attack`: 4–6 frames (anticipación 120–180 ms, strike 50–80 ms, recuperación 100–150 ms, once) — melee y cast de proyectil
+  - `Attack`: 4–8 frames, once. Melee: anticipación 120–180 ms, strike 50–80 ms y recuperación 100–150 ms; cast: anticipación y extensión hacia la pose final aprobada. Conciliar el ritmo melee con NFR-001 antes de aprobarlo.
+- **Gestos de `Attack`:** melee levanta una garra y avanza visualmente para rasgar hacia el enemigo; proyectil termina con ambos brazos extendidos hacia `+X` como en la referencia aprobada, sin dibujar el proyectil en la animación (`D-010`).
 - **Parámetros de Animator:** `EstaCaminando` (Bool), `Atacar` (Trigger, melee), `Grito` (Trigger, cast de proyectil)
 - **Aparición/muerte:** por código (fade-in `AparicionEspectro`; fade-out `SaludEnemigo`), sin tags `Spawn`/`Death`
 
 #### Luz Mala (asset)
 
 - **Archivo destino:** `Assets/Features/Enemies/LuzMala/Sprites/LuzMala.aseprite`
-- **Lienzo y proporción:** `64x64` px (orbe ~20–28 px + aura irradiante)
+- **Lienzo y proporción:** `64x64` px como referencia (orbe ~20–28 px + aura irradiante); ampliable sin cambiar la densidad si el aura lo requiere (`D-011`).
 - **Pivote:** `Center` (orbe flotante)
 - **Paleta (máx. ~10 colores):** núcleo blanco/amarillo + anillos de aura ámbar → violeta
 - **Tags y Timings:** `Idle`: 6–8 frames (~150 ms, loop/pingpong) con flotación vertical + pulso de aura
@@ -392,7 +450,7 @@ Se reutilizan sin modificar: `ControladorEnemigo2D`, `SaludEnemigo`, `LanzadorPr
   4. Distinción visual: recolor + detalle presentes en la variante de proyectil.
   5. Reuso: un segundo GameObject genérico ejecuta `AtacarCuerpoACuerpoAction` con otros parámetros.
 - **Auditoría de arte (art-pipeline.md, PowerShell solo-lectura):** verificar `spritePixelsToUnits`/`filterMode` de los nuevos `.aseprite.meta` y `localScale = (1, 1, 1)` en los prefabs nuevos.
-- **Quality Gates Aseprite MCP:** `view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`, `get_bounds`/`compare_frames` para cada `.aseprite` nuevo.
+- **Quality Gates de arte:** verificar cada PNG y cada `.aseprite` nuevo; usar `view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`, `get_bounds`/`compare_frames` con MCP cuando esté disponible o registrar controles manuales/equivalentes cuando no lo esté. El gate humano de T9 sigue pendiente hasta revisar explícitamente los maestros.
 - **Regresión Spec 003:** abrir `PruebaProyectiles.unity` y confirmar que `ValidadorProyectilesPlayMode` sigue en PASS (no se modifican archivos de Spec 003).
 
 ### 3.10 Risks

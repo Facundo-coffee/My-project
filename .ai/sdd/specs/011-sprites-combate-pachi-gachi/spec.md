@@ -2,6 +2,7 @@
 
 > Plan: @../../PLAN.md
 > Status: Approved
+> Actualización de gates y tarea posterior: aprobada explícitamente junto con `tasks.md`.
 
 ## 1. Overview
 
@@ -13,9 +14,11 @@ Esta feature entrega los sprites y animaciones in-game MVP de Pachi y Gachi. El 
 - **Identidad de Gachi:** [Retrato_Gachi.aseprite](../../../../Assets/Features/Dialogue/Portraits/Retrato_Gachi.aseprite) — referencia de rostro, peinado, expresión, vestimenta y paleta morada.
 - **Idle de Gachi:** [gachi_idle_reference.png](references/gachi_idle_reference.png) — referencia visual de la pose idle, proporción y lectura in-game aprobada para Gachi.
 - **Identidad de Pachi:** [Retrato_Pachi.aseprite](../../../../Assets/Features/Dialogue/Portraits/Retrato_Pachi.aseprite) — referencia de rostro, piel, peinado y expresión.
-- **Idle de Pachi:** [pachi_idle_reference.png](references/pachi_idle_reference.png) — referencia visual de la pose idle, proporción, vestimenta y color amarillo aprobada para Pachi.
+- **Idle de Pachi:** `references/pachi_idle_reference.png` — referencia histórica; para el nuevo diseño, el usuario priorizó el retrato de diálogo y aprobó una base `64×64` de trabajo, registrada en `tasks.md`.
 
 Las referencias adjuntas deben tratarse como guía visual, no como arte final. El entregable final sigue siendo el archivo maestro `.aseprite` a `64×64`, con el estándar de densidad y Quality Gates definidos en esta spec.
+
+El arte de combate generado de Gachi fue descartado por indicación del usuario. Se conserva `gachi_idle_reference.png` como referencia visual; el maestro y el controller de Gachi que figuran más abajo son entregables pendientes. Los retratos y datos de diálogo pertenecen a otra feature y no forman parte de este descarte.
 
 ## 2. Player Experience (WHAT)
 
@@ -86,10 +89,12 @@ WHEN el arte final se importa
 THE SYSTEM SHALL generar clips y vincularlos a un `AnimatorController` de personaje  
 SO THAT las animaciones puedan reproducirse en el prefab correspondiente.
 
-#### FR-006: Calidad visual — Should Have
+#### FR-006: Calidad visual — Must Have
 
-WHEN el arte se revisa antes de integrar  
-THE SYSTEM SHALL superar los Quality Gates de Aseprite MCP y mantener paleta limitada, contorno limpio y cero mixels  
+WHEN se revisa cada animación antes de cerrar el arte o su integración
+
+THE SYSTEM SHALL superar los Quality Gates de Aseprite MCP por personaje y tag, con evidencia y revisión visual, y mantener paleta limitada, contorno limpio y cero mixels
+
 SO THAT el resultado sea coherente con el estándar del proyecto.
 
 #### FR-007: Habilidades propias por personaje — Must Have
@@ -190,7 +195,7 @@ Assets/Features/Player/
 #### Pachi
 
 - **Archivo destino:** `Assets/Features/Player/Sprites/Pachi.aseprite`
-- **Referencias:** `references/pachi_idle_reference.png` y `Assets/Features/Dialogue/Portraits/Retrato_Pachi.aseprite`
+- **Referencias:** `Assets/Features/Dialogue/Portraits/Retrato_Pachi.aseprite` y la base `64×64` aprobada registrada en `tasks.md`; `references/pachi_idle_reference.png` queda como referencia histórica.
 - **Lienzo:** `64×64`, arte útil ~48–56 px, mirando a `+X`
 - **Pivote:** `Bottom Center`
 - **Paleta:** 8–12 colores; amarillo predominante, negro y tonos de piel coherentes
@@ -255,9 +260,23 @@ Assets/Features/Player/
 
 - Compilación en Unity Editor sin errores `CS0xxx`.
 - Validación manual de clips y parámetros en `Pachi.controller` y `Gachi.controller`.
-- Quality Gates MCP: `view_sprite`, `get_color_stats`, `lint_sprite`, `render_onion_skin`, `get_bounds`, `compare_frames`, `audit_animation`.
+- Aplicar y registrar los gates de la sección 3.8.1 por separado para cada tag de cada personaje.
 - Revisión manual de `Filter Mode`, `Compression`, `MipMaps`, pivote y PPU.
 - Ejecutar `PruebaContratoCombate.unity` solo si se integra un prefab de prueba; no se requiere para arte aislado.
+
+#### 3.8.1 Gates por animación
+
+Cada combinación de personaje (`Pachi`, `Gachi`) y tag (`Idle`, `Walk`, `Ligero`, `Pesado`, `Defensivo`) debe superar estos controles después de cada pase y antes de cerrar el arte o dar por validada la integración:
+
+1. **Lectura y oficio:** inspeccionar el tag completo y sus frames con `view_sprite`, incluido zoom `1x`. Confirmar silueta, identidad, pose, paleta de 8–12 colores, iluminación y contorno coherentes, sin halos ni píxeles semitransparentes con color. Las acciones deben comunicar sus habilidades sin depender de efectos finales.
+2. **Paleta y limpieza:** ejecutar `get_color_stats` y `lint_sprite`; comprobar que los colores pertenezcan a la paleta acordada y no haya deriva accidental, píxeles huérfanos ni partes desconectadas no intencionales.
+3. **Movimiento y estructura:** usar `render_onion_skin`, `get_bounds`, `compare_frames` y `audit_animation`. Verificar poses y volumen coherentes, línea de piso y pivote estables, sin drift accidental, cels faltantes, rotos o completamente transparentes. Permitir el desplazamiento deliberado de una acción cuando conserve su anclaje y lectura visual.
+4. **Ritmo:** comprobar cantidad de frames, duraciones y reproducción según 3.4: `Idle` y `Walk` cierran su loop sin salto accidental; `Ligero`, `Pesado` y `Defensivo` se reproducen una vez y son legibles en anticipación, acción y recuperación.
+5. **Unity:** comprobar el clip generado, su asociación al estado y el comportamiento del Animator. Las tres acciones deben activar su clip, incluir el evento `FinalizarAccion(...)` correspondiente y regresar a `Idle`/`Walk`. Verificar importador `Animated Sprite`, `Merge Frame`, clips generados, PPU `16`, `Point`, compresión `None`, mipmaps desactivados y pivote efectivo `Bottom Center`, además de ausencia de referencias rotas. Verificar escala `(1,1,1)` cuando exista un prefab dentro del alcance; si no existe, registrar N/A.
+
+Registrar en `tasks.md`, para cada combinación, estado (`pendiente`, `aprobado` o `bloqueado`), fecha, responsable y evidencia verificable de cada control y de la revisión visual. Anotar defectos y su resolución; repetir los controles afectados después de corregir. Un check histórico sin evidencia no acredita la revalidación. Si faltan herramientas o no se ejecuta un control, permanece pendiente y bloquea el cierre correspondiente.
+
+Los GIFs y demás previews se conservan fuera de `Assets/`. Si se usa difusión para un concepto nuevo, respetar la aprobación explícita previa a su adaptación y animación exigida por `art-pipeline.md`; esa aprobación no reemplaza los gates por animación.
 
 ### 3.9 Risks
 

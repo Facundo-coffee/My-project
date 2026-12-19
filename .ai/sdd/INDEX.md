@@ -1,6 +1,6 @@
 # SDD Index: Juancito de Adrogué
 
-> Flujo: `sdd-game-*` (migrado 2026-12-18 desde el flujo business). Los specs usan `spec.md` (WHAT+HOW) + `tasks.md` (cola, sin estimaciones).
+> Flujo: `sdd-game-*` para las features de juegos, con `spec.md` (WHAT+HOW) + `tasks.md` (cola, sin estimaciones). Excepción: la feature 012 migra al flujo SDD genérico; ver [WORKFLOW.md](WORKFLOW.md).
 
 ## Upstream Handoffs
 
@@ -43,8 +43,10 @@
 | 009 | Retratos Close-Up Pixel Art — Juanchi, Gachi y Pachi (F19) | implementation:in-progress | .ai/sdd/specs/009-retratos-closeup-pixel-art/spec.md | .ai/sdd/specs/009-retratos-closeup-pixel-art/tasks.md | - |
 | 010 | Atlas y Props del Túnel Peatonal de Adrogué — Subnivel 01-02 (F18, continuación) | implementation:in-progress | .ai/sdd/specs/010-tunel-estacion-adrogue/spec.md | .ai/sdd/specs/010-tunel-estacion-adrogue/tasks.md | - |
 | 011 | Sprites y Animaciones MVP de Pachi y Gachi (F22) | implementation:in-progress | .ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md | .ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md | - |
-| 012 | Completar Sprites y Contrato de Juanchi (F26) | spec:approved | .ai/sdd/specs/012-sprites-combate-juanchi/spec.md | .ai/sdd/specs/012-sprites-combate-juanchi/tasks.md | - |
-| 013 | Luz Mala (asset) y lacayos espectrales | spec:approved | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md | - |
+| 012 | Animaciones de Juanchi (F26, solo arte) | requirements:approved | .ai/sdd/specs/012-sprites-combate-juanchi/requirements.md | .ai/sdd/specs/012-sprites-combate-juanchi/tasks.md (histórico) | - |
+| 013 | Luz Mala (asset) y lacayos espectrales | implementation:in-progress | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md | - |
+
+La feature 012 cubre ahora solo el arte de `F26`; la integración de combate descrita en `PLAN.md` queda pendiente y el arte por sí solo no desbloquea `F27`.
 
 ## Handoff
 
@@ -52,7 +54,7 @@
 
 ## Próximas Acciones
 
-> Histórico: los items marcados `[x]` se ejecutaron con el flujo business `/sdd-*`. El flujo vigente es `/sdd-game-*`.
+> Histórico: los items marcados `[x]` registran aprobaciones anteriores. El flujo vigente es `/sdd-game-*`, salvo la excepción de la feature 012.
 
 - [x] Ejecutar la reestructuración completa a Feature Folders y Shared Core.
 - [x] Alinear steering y `PLAN.md` con la documentación vigente (Entrega 2 y Game Concept).
@@ -61,6 +63,8 @@
 - [x] Crear y aprobar `008-contrato-combate-recursos` (spec).
 - [x] Crear y aprobar `009-retratos-closeup-pixel-art` (spec).
 - [x] Revisar y aprobar `011-sprites-combate-pachi-gachi` (F22) y `012-sprites-combate-juanchi` (F26).
+- [x] Aprobar los requisitos de arte de `012-sprites-combate-juanchi` en el flujo SDD genérico.
+- [ ] Diseñar las animaciones de `012-sprites-combate-juanchi`; la spec y las tareas históricas no habilitan la ejecución del nuevo alcance.
 - [ ] Ejecutar `008-contrato-combate-recursos` con `/sdd-game-exec`.
 - [ ] Ejecutar `009-retratos-closeup-pixel-art` con `/sdd-game-exec` (`T1`–`T5`, validación visual tras `T2.1`), y continuar el frente narrativo con `F20` (sprites de escena y cinemáticas).
 - [ ] Completar el rearmado visual de escenas y especificar/ejecutar `F17` (sprites 1:1 con Aseprite MCP) y `F18` (escenarios 480×270) con `/sdd-game-spec` + `/sdd-game-exec`.

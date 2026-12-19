@@ -1,7 +1,8 @@
 # Tasks: Completar Sprites y Contrato de Juanchi
 
 > Spec: @spec.md
-> Status: Approved
+> Status: Histórico — no vigente para ejecución
+> Esta cola pertenecía a la spec unificada aprobada anteriormente. No autoriza implementación: la feature 012 está migrando al flujo SDD genérico y su alcance vigente está en [requirements.md](requirements.md). Las tareas se redefinirán después de aprobar el diseño.
 
 ## Requirement Coverage
 

@@ -91,8 +91,17 @@ Todo escenario, tileset y prop ambiental de *Juancito de Adrogué* debe seguir *
 ### Paso 0 (opcional): Concepto por difusión con gate de aprobación
 Para retratos close-up, ilustraciones de UI y sprites de gameplay, se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similares), conforme a `P-006`:
 - Generar el concepto y someterlo a **gate de aprobación explícita del usuario/equipo**.
-- Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto al lenguaje pixel art en Aseprite (Pasos 1–5).
+- Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto al lenguaje pixel art; se puede usar el flujo de recuperación de grilla de abajo para producir un PNG de trabajo antes de finalizar en Aseprite (Pasos 1–5).
 - Mantener las salidas crudas de difusión **fuera de `Assets/`** (no commitearlas); solo se versionan los `.aseprite` limpios.
+
+#### Concepto asistido por IA con recuperación de grilla pixel art
+
+Este flujo busca conservar la pose, silueta y colores del concepto aprobado al convertirlo a la resolución de la spec. Es una técnica adaptable, no una conversión automática garantizada:
+
+1. **Analizar el original:** comprobar dimensiones, fondo y tamaño/alineación de los bloques. Si hay una grilla recuperable, muestrear sus celdas; si no, probar segmentación y un método de reducción adecuado. Ajustar los parámetros a cada imagen, sin asumir una grilla fija.
+2. **Crear el PNG de trabajo:** separar el fondo, limitar la paleta y adaptar la figura al lienzo y proporción de la spec. Usar bordes de píxel nítidos, transparencia binaria (`alpha` 0/255) y evitar halos, interpolación con el fondo y dithering no deseado.
+3. **Revisar y aprobar:** comparar el PNG con el concepto original y con la referencia de escala del proyecto a `1x` y con ampliación por vecino más cercano. Revisar silueta, pose, detalles, paleta y píxeles sueltos; corregir las pérdidas visibles y solicitar aprobación explícita antes de animar.
+4. **Finalizar:** mantener PNG, originales y previews de trabajo fuera de `Assets/`; llevar el diseño aprobado a un `.aseprite` maestro, limpiarlo y ejecutar los Quality Gates de la Sección 4 antes de integrarlo en Unity.
 
 ### Paso 1: Brief & Spec Visual
 Antes de abrir o crear un archivo `.aseprite`, definir en el `design.md` de la feature (usando la plantilla de la Sección 5):

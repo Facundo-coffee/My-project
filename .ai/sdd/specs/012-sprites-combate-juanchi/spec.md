@@ -1,7 +1,8 @@
 # Feature: Completar Sprites y Contrato de Juanchi
 
 > Plan: @../../PLAN.md
-> Status: Approved
+> Status: Histórico — no vigente para ejecución
+> La aprobación anterior correspondía al flujo `sdd-game-*` y a un alcance distinto. La feature 012 se migra al flujo SDD genérico; el estado vigente está en `.status` y los requisitos vigentes están en [requirements.md](requirements.md). Este documento se conserva únicamente como antecedente.
 
 ## 1. Overview
 
