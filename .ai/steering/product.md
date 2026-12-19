@@ -9,13 +9,13 @@
 ## Target Users / Personas
 
 - **Público Juvenil y Jugador Casual de Acción / Beat 'em Up 2D (PC de gama media):** Jugadores de distintas edades que buscan una experiencia dinámica, amigable y accesible, con controles precisos, combate fluido y una curva de dificultad progresiva (con referentes del género como *Castle Crashers* y *Streets of Rage 4*).
-- **Entusiasta de la Cultura Local y Folclore:** Personas atraídas por la narrativa de fantasía urbana, el rescate del folclore nacional (Alma Mula y gaucho Segundo en el prototipo; otras leyendas como Luz Mala en futuras expansiones) y la reinterpretación de espacios urbanos reales dentro de un videojuego.
+- **Entusiasta de la Cultura Local y Folclore:** Personas atraídas por la narrativa de fantasía urbana, el rescate del folclore nacional (Alma Mula, gaucho Segundo y la Luz Mala —presencia + espectros— en el prototipo; otras leyendas en futuras expansiones) y la reinterpretación de espacios urbanos reales dentro de un videojuego.
 - **Comunidad de Videojuegos Independientes:** Jugadores que valoran propuestas indie con identidad propia, humor cotidiano y dirección artística cuidada en Pixel Art.
 
 ## Value Proposition
 
 - **Identidad Territorial Real como Escenario Activo:** Adrogué no es un mero fondo estático. El prototipo actual se centra en dos hitos emblemáticos (**Estación de Adrogué** y **Castillo Castelforte**), sentando las bases de un universo expandible hacia otros lugares representativos de la ciudad (Casa Municipal de la Cultura, Universidad Nacional Guillermo Brown - UNaB, Plaza Almirante Brown y Casa Borges).
-- **Folclore Argentino Integrado a las Mecánicas:** Las amenazas no son monstruos genéricos, sino figuras míticas argentinas adaptadas a la experiencia jugable: la ferocidad y persecución del **Alma Mula** y la maldición del gaucho **Segundo** en el prototipo (con la **Luz Mala** y otras leyendas reservadas para expansiones).
+- **Folclore Argentino Integrado a las Mecánicas:** Las amenazas no son monstruos genéricos, sino figuras míticas argentinas adaptadas a la experiencia jugable: la ferocidad y persecución del **Alma Mula**, la maldición del gaucho **Segundo** y la **Luz Mala** (presencia + espectros) en el prototipo (con otras leyendas reservadas para expansiones).
 - **Cercanía, Identidad y Humor Cotidiano:** Elementos culturales reconocibles —recuperación de salud con mates y medialunas (proyectados a futuro en puntos de descanso ambientales como bancos de plaza, bares, panaderías o puestos callejeros) y noticias diegéticas de medios locales de Brown— que dotan de autenticidad y encanto a la experiencia.
 
 ## Product Boundaries
@@ -30,12 +30,13 @@
   - Enemigos básicos urbanos / sobrenaturales.
   - **Alma Mula:** Criatura cuyo encuentro nocturno en la Estación de Adrogué desata la huida hacia Castelforte; implementada como enemigo/mini-jefe combatible.
   - **Segundo (Jefe Final):** Antiguo guardián del Castillo Castelforte transformado en espíritu inmortal por la energía del ritual que encerró a las criaturas; confunde a Juancito con un invasor y combate por fases de dificultad creciente.
+  - **Espectros (lacayos de la Luz Mala):** enemigos simples en cantidad, con dos variantes (cuerpo a cuerpo y proyectil espectral); la Luz Mala se presenta como asset/presencia narrativa, no combatible en esta fase.
 - **Audio y Narrativa:** Música ambiental nocturna, efectos de sonido con AudioMixers, y sistema de diálogos tipográficos (efecto máquina de escribir).
 
 ### Out of Scope (Post-MVP / Futuras Expansiones)
 
 - **Ataque Especial:** La barra/estado de recurso queda incluida en el MVP, pero el ataque especial activable al llenarla se difiere a una fase futura.
-- **Escenarios y Eventos Expandidos de Adrogué:** Casa Municipal de la Cultura (evento de la Luz Mala), Universidad Nacional Guillermo Brown (UNaB), Plaza Almirante Guillermo Brown, Casa Borges y otras localidades argentinas.
+- **Escenarios y Eventos Expandidos de Adrogué:** Casa Municipal de la Cultura (evento y combate directo contra la Luz Mala), Universidad Nacional Guillermo Brown (UNaB), Plaza Almirante Guillermo Brown, Casa Borges y otras localidades argentinas.
 - **Modos Multijugador / Cooperativo:** El juego está diseñado como experiencia single-player para PC.
 - **Sistemas Complejos de RPG / Inventario Extenso:** No habrá árboles de habilidades complejos, crafteo ni gestión de inventario pesado; se prioriza la inmediatez del Beat 'em up.
 - **Mundo Abierto:** La progresión es por niveles y tramos lineales guiados.
@@ -57,7 +58,7 @@
 - **Segundo:** Antagonista principal y jefe final; antiguo protector del Castillo Castelforte que quedó atrapado como espíritu inmortal tras realizar el ritual que selló a las criaturas del folclore argentino. Obsesionado con preservar el sello porque cree que romperlo provocaría un desastre mayor, confunde a Juancito con un invasor. Es un gaucho espectral (sombrero de ala ancha, poncho, bombacha de campo, botas, destellos sobrenaturales y ojos brillantes) de paso lento y pesado fuera de combate pero rápido y agresivo en pelea por fases.
 - **Alma Mula:** Criatura sobrenatural del folclore argentino cuyo encuentro nocturno en la Estación de Adrogué asusta a Juancito y desencadena su huida hacia Castelforte; actúa como enemigo/mini-jefe combatible.
 - **Estación de Adrogué:** Punto de partida nocturno del prototipo donde ocurre el encuentro inicial con el Alma Mula.
-- **Luz Mala:** Manifestación luminosa misteriosa prevista originalmente frente a la Casa de la Cultura; diferida a Post-MVP / Fase 3 tras el recorte de escenarios del prototipo.
+- **Luz Mala:** Manifestación luminosa del folclore argentino; en el prototipo aparece como presencia/asset narrativo (bola de luz espectral) asociada a sus lacayos espectrales. El evento de la Casa de la Cultura y el combate directo contra ella quedan diferidos a Post-MVP / Fase 3.
 - **Castillo Castelforte:** Edificación histórica icónica de Adrogué, refugio inicial de Juancito en su huida, núcleo narrativo de la maldición y escenario del combate final contra Segundo.
 - **Curativo / Mate y Medialuna:** Objetos interactivos diegéticos que restauran la barra de salud del jugador.
 - **Hit-stop:** Congelamiento momentáneo de fotogramas al impactar un golpe para potenciar la sensación física del impacto.

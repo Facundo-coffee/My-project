@@ -17,6 +17,7 @@
 | 001 | Arquitectura Feature Folders (Vertical Slices) | idea:captured | .ai/sdd/ideas/001-vertical-slice-folders.md |
 | 002 | Componente reutilizable de proyectiles | idea:captured | .ai/sdd/ideas/002-componente-proyectiles.md |
 | 003 | Enemigo Alma Mula y comportamientos reutilizables en Unity Behavior | idea:captured | .ai/sdd/ideas/003-enemigo-alma-mula.md |
+| 004 | Luz Mala (asset) y lacayos espectrales | idea:captured | .ai/sdd/ideas/004-luz-mala-y-lacayos-espectrales.md |
 
 ## Feature Workspace
 
@@ -24,7 +25,7 @@
 
 | Campo | Valor | Notas |
 |-------|-------|-------|
-| Próximo Feature ID | 013 | Recalcular desde el sistema de archivos antes de crear una nueva spec |
+| Próximo Feature ID | 014 | Recalcular desde el sistema de archivos antes de crear una nueva spec |
 | Problemas de Numeración | Ninguno | Sin prefijos duplicados ni estados inválidos |
 
 ## Specs
@@ -43,6 +44,7 @@
 | 010 | Atlas y Props del Túnel Peatonal de Adrogué — Subnivel 01-02 (F18, continuación) | implementation:in-progress | .ai/sdd/specs/010-tunel-estacion-adrogue/spec.md | .ai/sdd/specs/010-tunel-estacion-adrogue/tasks.md | - |
 | 011 | Sprites y Animaciones MVP de Pachi y Gachi (F22) | implementation:in-progress | .ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md | .ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md | - |
 | 012 | Completar Sprites y Contrato de Juanchi (F26) | spec:approved | .ai/sdd/specs/012-sprites-combate-juanchi/spec.md | .ai/sdd/specs/012-sprites-combate-juanchi/tasks.md | - |
+| 013 | Luz Mala (asset) y lacayos espectrales | spec:approved | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md | - |
 
 ## Handoff
 

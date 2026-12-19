@@ -1,7 +1,7 @@
 # Project Principles: Juancito de Adrogué
 
 > Status: Active
-> Last Updated: 2026-12-18
+> Last Updated: 2026-12-19
 
 ## Purpose
 
@@ -26,7 +26,7 @@ Este documento establece los principios de diseño y desarrollo que gobiernan la
 ### P-002: Identidad Territorial y Cultural Auténtica
 
 **Level:** MUST  
-**Rule:** En el prototipo actual, los entornos jugables, la narrativa y los elementos interactivos deben respetar y representar fielmente los hitos seleccionados de Adrogué (**Estación de Adrogué** y **Castillo Castelforte**) y el folclore argentino (**Alma Mula**, **gaucho Segundo**, **mate y medialunas**). Los sitios y leyendas del universo expandido (**Casa de la Cultura / Luz Mala**, **UNaB**, **Plaza Brown**, **Casa Borges**) quedan reservados para Post-MVP y futuras expansiones manteniendo coherencia territorial sin caer en clichés descontextualizados.  
+**Rule:** En el prototipo actual, los entornos jugables, la narrativa y los elementos interactivos deben respetar y representar fielmente los hitos seleccionados de Adrogué (**Estación de Adrogué** y **Castillo Castelforte**) y el folclore argentino (**Alma Mula**, **gaucho Segundo**, **Luz Mala como presencia/asset + espectros**, **mate y medialunas**). Los sitios y leyendas del universo expandido (**Casa de la Cultura / evento y combate directo de la Luz Mala**, **UNaB**, **Plaza Brown**, **Casa Borges**) quedan reservados para Post-MVP y futuras expansiones manteniendo coherencia territorial sin caer en clichés descontextualizados.  
 **Reason:** Es la propuesta de valor única (USP) del videojuego y lo que lo distingue de otros beat 'em ups comerciales, manteniendo a la vez un alcance realista para el prototipo.  
 **Applies to:** PRD, SPEC, TASKS, REVIEW
 
@@ -54,8 +54,8 @@ Este documento establece los principios de diseño y desarrollo que gobiernan la
 ### P-006: Creación Original y Propiedad Intelectual Limpia
 
 **Level:** MUST  
-**Rule:** Todos los personajes, escenarios, mecánicas, assets visuales/sonoros y piezas promocionales deben ser de producción propia o dirigida por el equipo y no incluir assets comerciales ni contenido de terceros protegido por derechos de autor. La creación y edición mediante el servidor MCP `aseprite` y `/pixel-art-sprites` bajo dirección artística, paleta y aprobación explícita del equipo forma parte de la producción del proyecto. Para **retratos close-up e ilustraciones narrativas de UI**, queda explícitamente habilitado por el equipo el uso de generación asistida por difusión (p. ej. Nano Banana) como arte base, siempre que los archivos finales incorporados a `Assets/` sean adaptados, recortados, cuantizados/limpiados al lenguaje pixel art e importados como `.aseprite` limpios (manteniendo las salidas crudas de difusión fuera de `Assets/`).  
-**Reason:** Resguarda la originalidad del proyecto y evita incorporar assets de terceros, habilitando a la vez tanto el flujo pixel art en Aseprite como el flujo híbrido aprobado para retratos close-up de alta definición en UI.  
+**Rule:** Todos los personajes, escenarios, mecánicas, assets visuales/sonoros y piezas promocionales deben ser de producción propia o dirigida por el equipo y no incluir assets comerciales ni contenido de terceros protegido por derechos de autor. La creación y edición mediante el servidor MCP `aseprite` y `/pixel-art-sprites` bajo dirección artística, paleta y aprobación explícita del equipo forma parte de la producción del proyecto. Para **retratos close-up, ilustraciones narrativas de UI y sprites de gameplay** (personajes, enemigos, criaturas, props y VFX), queda explícitamente habilitado por el equipo el uso de generación asistida por difusión (p. ej. Nano Banana, GPT o similares) como arte/concepto base, sujeto a un **gate de aprobación explícita del usuario/equipo**, y siempre que los archivos finales incorporados a `Assets/` sean adaptados, recortados, cuantizados/limpiados al lenguaje pixel art e importados como `.aseprite` limpios (manteniendo las salidas crudas de difusión fuera de `Assets/`).  
+**Reason:** Resguarda la originalidad del proyecto y evita incorporar assets de terceros, habilitando a la vez tanto el flujo pixel art en Aseprite como el flujo híbrido (difusión → aprobación → limpieza Aseprite) para retratos, ilustraciones de UI y sprites de gameplay.  
 **Applies to:** PRD, SPEC, TASKS, EXEC, REVIEW
 
 ### P-007: Densidad de Píxeles Uniforme (Cero Mixels)

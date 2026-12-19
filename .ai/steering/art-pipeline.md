@@ -1,7 +1,7 @@
 # Art Pipeline Steering: Juancito de Adrogué
 
 > Status: Active
-> Last Updated: 2026-12-16
+> Last Updated: 2026-12-19
 > Scope: Diseño, animación, auditoría e importación de pixel art en Unity 6 (`com.unity.2d.aseprite`) usando MCP `aseprite` y `/pixel-art-sprites`.
 
 ## 1. Propósito y Alcance
@@ -87,6 +87,12 @@ Todo escenario, tileset y prop ambiental de *Juancito de Adrogué* debe seguir *
 ---
 
 ## 4. Flujo Operativo en 6 Pasos (MCP `aseprite` + `/pixel-art-sprites`)
+
+### Paso 0 (opcional): Concepto por difusión con gate de aprobación
+Para retratos close-up, ilustraciones de UI y sprites de gameplay, se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similares), conforme a `P-006`:
+- Generar el concepto y someterlo a **gate de aprobación explícita del usuario/equipo**.
+- Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto al lenguaje pixel art en Aseprite (Pasos 1–5).
+- Mantener las salidas crudas de difusión **fuera de `Assets/`** (no commitearlas); solo se versionan los `.aseprite` limpios.
 
 ### Paso 1: Brief & Spec Visual
 Antes de abrir o crear un archivo `.aseprite`, definir en el `design.md` de la feature (usando la plantilla de la Sección 5):
