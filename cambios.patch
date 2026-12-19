@@ -1,0 +1,3717 @@
+diff --git a/.ai/sdd/INDEX.md b/.ai/sdd/INDEX.md
+index 8d373d4638898a122efe46a7cae08ff20cfd2cfb..3d2635c00117da1ad6b229e6861d6928cd30de3e 100644
+--- a/.ai/sdd/INDEX.md
++++ b/.ai/sdd/INDEX.md
+@@ -1,6 +1,6 @@
+ # SDD Index: Juancito de Adrogué
+ 
+-> Flujo: `sdd-game-*` (migrado 2026-12-18 desde el flujo business). Los specs usan `spec.md` (WHAT+HOW) + `tasks.md` (cola, sin estimaciones).
++> Flujo: `sdd-game-*` para las features de juegos, con `spec.md` (WHAT+HOW) + `tasks.md` (cola, sin estimaciones). Excepción: la feature 012 migra al flujo SDD genérico; ver [WORKFLOW.md](WORKFLOW.md).
+ 
+ ## Upstream Handoffs
+ 
+@@ -43,8 +43,10 @@
+ | 009 | Retratos Close-Up Pixel Art — Juanchi, Gachi y Pachi (F19) | implementation:in-progress | .ai/sdd/specs/009-retratos-closeup-pixel-art/spec.md | .ai/sdd/specs/009-retratos-closeup-pixel-art/tasks.md | - |
+ | 010 | Atlas y Props del Túnel Peatonal de Adrogué — Subnivel 01-02 (F18, continuación) | implementation:in-progress | .ai/sdd/specs/010-tunel-estacion-adrogue/spec.md | .ai/sdd/specs/010-tunel-estacion-adrogue/tasks.md | - |
+ | 011 | Sprites y Animaciones MVP de Pachi y Gachi (F22) | implementation:in-progress | .ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md | .ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md | - |
+-| 012 | Completar Sprites y Contrato de Juanchi (F26) | spec:approved | .ai/sdd/specs/012-sprites-combate-juanchi/spec.md | .ai/sdd/specs/012-sprites-combate-juanchi/tasks.md | - |
+-| 013 | Luz Mala (asset) y lacayos espectrales | spec:approved | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md | - |
++| 012 | Animaciones de Juanchi (F26, solo arte) | requirements:approved | .ai/sdd/specs/012-sprites-combate-juanchi/requirements.md | .ai/sdd/specs/012-sprites-combate-juanchi/tasks.md (histórico) | - |
++| 013 | Luz Mala (asset) y lacayos espectrales | implementation:in-progress | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md | .ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md | - |
++
++La feature 012 cubre ahora solo el arte de `F26`; la integración de combate descrita en `PLAN.md` queda pendiente y el arte por sí solo no desbloquea `F27`.
+ 
+ ## Handoff
+ 
+@@ -52,7 +54,7 @@
+ 
+ ## Próximas Acciones
+ 
+-> Histórico: los items marcados `[x]` se ejecutaron con el flujo business `/sdd-*`. El flujo vigente es `/sdd-game-*`.
++> Histórico: los items marcados `[x]` registran aprobaciones anteriores. El flujo vigente es `/sdd-game-*`, salvo la excepción de la feature 012.
+ 
+ - [x] Ejecutar la reestructuración completa a Feature Folders y Shared Core.
+ - [x] Alinear steering y `PLAN.md` con la documentación vigente (Entrega 2 y Game Concept).
+@@ -61,6 +63,8 @@
+ - [x] Crear y aprobar `008-contrato-combate-recursos` (spec).
+ - [x] Crear y aprobar `009-retratos-closeup-pixel-art` (spec).
+ - [x] Revisar y aprobar `011-sprites-combate-pachi-gachi` (F22) y `012-sprites-combate-juanchi` (F26).
++- [x] Aprobar los requisitos de arte de `012-sprites-combate-juanchi` en el flujo SDD genérico.
++- [ ] Diseñar las animaciones de `012-sprites-combate-juanchi`; la spec y las tareas históricas no habilitan la ejecución del nuevo alcance.
+ - [ ] Ejecutar `008-contrato-combate-recursos` con `/sdd-game-exec`.
+ - [ ] Ejecutar `009-retratos-closeup-pixel-art` con `/sdd-game-exec` (`T1`–`T5`, validación visual tras `T2.1`), y continuar el frente narrativo con `F20` (sprites de escena y cinemáticas).
+ - [ ] Completar el rearmado visual de escenas y especificar/ejecutar `F17` (sprites 1:1 con Aseprite MCP) y `F18` (escenarios 480×270) con `/sdd-game-spec` + `/sdd-game-exec`.
+diff --git a/.ai/sdd/WORKFLOW.md b/.ai/sdd/WORKFLOW.md
+index fbe8de62ec39a98ff2574a88226ef5ed9e759bda..b7cfc806b47cb30147399dfbda8b2624fd57cac1 100644
+--- a/.ai/sdd/WORKFLOW.md
++++ b/.ai/sdd/WORKFLOW.md
+@@ -2,6 +2,8 @@
+ 
+ Guía práctica del flujo Spec-Driven Development para juegos (`sdd-game-*`) en el proyecto *Juancito de Adrogué*.
+ 
++> Excepción: la feature `012-sprites-combate-juanchi` usa el flujo SDD genérico descrito más abajo. El flujo de juegos permanece vigente para las demás features.
++
+ ## Pipeline Central
+ 
+ ```text
+@@ -21,6 +23,13 @@ Guía práctica del flujo Spec-Driven Development para juegos (`sdd-game-*`) en
+ - Cada feature en `.ai/sdd/specs/NNN-feature-name/` debe contener su archivo `.status`.
+ - Los drafts no desbloquean implementación; solo la aprobación humana explícita promueve a `spec:approved`.
+ 
++### Excepción: feature 012 en flujo SDD genérico
++
++- Su contrato vigente comienza en `012-sprites-combate-juanchi/requirements.md`; `spec.md` y `tasks.md` son antecedentes históricos y no autorizan ejecución.
++- Las compuertas de esta feature son `requirements:draft` → `requirements:approved` → `design:draft` → `design:approved` → `tasks:draft` → `tasks:approved` → `implementation:in-progress` → `implementation:done` → `review:done`.
++- Cada aprobación requiere confirmación humana explícita. No se inicia el diseño vinculante antes de aprobar requisitos, ni se implementa antes de `tasks:approved`.
++- El diseño posterior debe incorporar el *Asset & Animation Contract* y los controles de `.ai/steering/art-pipeline.md`. Esta excepción no cambia los estados ni las aprobaciones de las demás features.
++
+ ## Verificación (definida en steering, no en los skills)
+ 
+ Los comandos de verificación viven en `.ai/steering/tech-stack.md` (§ Testing / Verificación). Los skills `spec`/`exec`/`review` los leen de ahí y nunca inventan comandos. Si un comando no existe, se marca `manual/N/A`.
+@@ -33,7 +42,7 @@ Cuando una feature incluya sprites, tilesets o animaciones pixel art, el pipelin
+ 2. **EXEC:** Ejecutar `/pixel-art-sprites` + MCP `aseprite` (invocando `animation_workflow_guide` antes de animar) y pasar los Quality Gates (`view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`) antes de integrar en Unity mediante `com.unity.2d.aseprite`.
+ 3. **REVIEW:** Verificar el checklist de arte de `art-pipeline.md` y la auditoría de densidad de píxeles (`.meta` con `Filter Mode = Point`, PPU consistente y `localScale = (1, 1, 1)` en prefabs).
+ 
+-## Estados Válidos de `.status`
++## Estados Válidos de `.status` para el flujo de juegos
+ 
+ ```text
+ spec:draft → spec:approved → implementation:in-progress → implementation:done → review:done
+diff --git a/.ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md b/.ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md
+index 02a45de303003c892103e02346ff2e9dfd4a0a4a..dec20370a9d844e6224fee6fa8fbd33c0461e792 100644
+--- a/.ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md
++++ b/.ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md
+@@ -2,6 +2,7 @@
+ 
+ > Plan: @../../PLAN.md
+ > Status: Approved
++> Actualización de gates y tarea posterior: aprobada explícitamente junto con `tasks.md`.
+ 
+ ## 1. Overview
+ 
+@@ -13,10 +14,12 @@ Esta feature entrega los sprites y animaciones in-game MVP de Pachi y Gachi. El
+ - **Identidad de Gachi:** [Retrato_Gachi.aseprite](../../../../Assets/Features/Dialogue/Portraits/Retrato_Gachi.aseprite) — referencia de rostro, peinado, expresión, vestimenta y paleta morada.
+ - **Idle de Gachi:** [gachi_idle_reference.png](references/gachi_idle_reference.png) — referencia visual de la pose idle, proporción y lectura in-game aprobada para Gachi.
+ - **Identidad de Pachi:** [Retrato_Pachi.aseprite](../../../../Assets/Features/Dialogue/Portraits/Retrato_Pachi.aseprite) — referencia de rostro, piel, peinado y expresión.
+-- **Idle de Pachi:** [pachi_idle_reference.png](references/pachi_idle_reference.png) — referencia visual de la pose idle, proporción, vestimenta y color amarillo aprobada para Pachi.
++- **Idle de Pachi:** `references/pachi_idle_reference.png` — referencia histórica; para el nuevo diseño, el usuario priorizó el retrato de diálogo y aprobó una base `64×64` de trabajo, registrada en `tasks.md`.
+ 
+ Las referencias adjuntas deben tratarse como guía visual, no como arte final. El entregable final sigue siendo el archivo maestro `.aseprite` a `64×64`, con el estándar de densidad y Quality Gates definidos en esta spec.
+ 
++El arte de combate generado de Gachi fue descartado por indicación del usuario. Se conserva `gachi_idle_reference.png` como referencia visual; el maestro y el controller de Gachi que figuran más abajo son entregables pendientes. Los retratos y datos de diálogo pertenecen a otra feature y no forman parte de este descarte.
++
+ ## 2. Player Experience (WHAT)
+ 
+ ### User Stories
+@@ -86,10 +89,12 @@ WHEN el arte final se importa
+ THE SYSTEM SHALL generar clips y vincularlos a un `AnimatorController` de personaje  
+ SO THAT las animaciones puedan reproducirse en el prefab correspondiente.
+ 
+-#### FR-006: Calidad visual — Should Have
++#### FR-006: Calidad visual — Must Have
++
++WHEN se revisa cada animación antes de cerrar el arte o su integración
++
++THE SYSTEM SHALL superar los Quality Gates de Aseprite MCP por personaje y tag, con evidencia y revisión visual, y mantener paleta limitada, contorno limpio y cero mixels
+ 
+-WHEN el arte se revisa antes de integrar  
+-THE SYSTEM SHALL superar los Quality Gates de Aseprite MCP y mantener paleta limitada, contorno limpio y cero mixels  
+ SO THAT el resultado sea coherente con el estándar del proyecto.
+ 
+ #### FR-007: Habilidades propias por personaje — Must Have
+@@ -190,7 +195,7 @@ Assets/Features/Player/
+ #### Pachi
+ 
+ - **Archivo destino:** `Assets/Features/Player/Sprites/Pachi.aseprite`
+-- **Referencias:** `references/pachi_idle_reference.png` y `Assets/Features/Dialogue/Portraits/Retrato_Pachi.aseprite`
++- **Referencias:** `Assets/Features/Dialogue/Portraits/Retrato_Pachi.aseprite` y la base `64×64` aprobada registrada en `tasks.md`; `references/pachi_idle_reference.png` queda como referencia histórica.
+ - **Lienzo:** `64×64`, arte útil ~48–56 px, mirando a `+X`
+ - **Pivote:** `Bottom Center`
+ - **Paleta:** 8–12 colores; amarillo predominante, negro y tonos de piel coherentes
+@@ -255,10 +260,24 @@ Assets/Features/Player/
+ 
+ - Compilación en Unity Editor sin errores `CS0xxx`.
+ - Validación manual de clips y parámetros en `Pachi.controller` y `Gachi.controller`.
+-- Quality Gates MCP: `view_sprite`, `get_color_stats`, `lint_sprite`, `render_onion_skin`, `get_bounds`, `compare_frames`, `audit_animation`.
++- Aplicar y registrar los gates de la sección 3.8.1 por separado para cada tag de cada personaje.
+ - Revisión manual de `Filter Mode`, `Compression`, `MipMaps`, pivote y PPU.
+ - Ejecutar `PruebaContratoCombate.unity` solo si se integra un prefab de prueba; no se requiere para arte aislado.
+ 
++#### 3.8.1 Gates por animación
++
++Cada combinación de personaje (`Pachi`, `Gachi`) y tag (`Idle`, `Walk`, `Ligero`, `Pesado`, `Defensivo`) debe superar estos controles después de cada pase y antes de cerrar el arte o dar por validada la integración:
++
++1. **Lectura y oficio:** inspeccionar el tag completo y sus frames con `view_sprite`, incluido zoom `1x`. Confirmar silueta, identidad, pose, paleta de 8–12 colores, iluminación y contorno coherentes, sin halos ni píxeles semitransparentes con color. Las acciones deben comunicar sus habilidades sin depender de efectos finales.
++2. **Paleta y limpieza:** ejecutar `get_color_stats` y `lint_sprite`; comprobar que los colores pertenezcan a la paleta acordada y no haya deriva accidental, píxeles huérfanos ni partes desconectadas no intencionales.
++3. **Movimiento y estructura:** usar `render_onion_skin`, `get_bounds`, `compare_frames` y `audit_animation`. Verificar poses y volumen coherentes, línea de piso y pivote estables, sin drift accidental, cels faltantes, rotos o completamente transparentes. Permitir el desplazamiento deliberado de una acción cuando conserve su anclaje y lectura visual.
++4. **Ritmo:** comprobar cantidad de frames, duraciones y reproducción según 3.4: `Idle` y `Walk` cierran su loop sin salto accidental; `Ligero`, `Pesado` y `Defensivo` se reproducen una vez y son legibles en anticipación, acción y recuperación.
++5. **Unity:** comprobar el clip generado, su asociación al estado y el comportamiento del Animator. Las tres acciones deben activar su clip, incluir el evento `FinalizarAccion(...)` correspondiente y regresar a `Idle`/`Walk`. Verificar importador `Animated Sprite`, `Merge Frame`, clips generados, PPU `16`, `Point`, compresión `None`, mipmaps desactivados y pivote efectivo `Bottom Center`, además de ausencia de referencias rotas. Verificar escala `(1,1,1)` cuando exista un prefab dentro del alcance; si no existe, registrar N/A.
++
++Registrar en `tasks.md`, para cada combinación, estado (`pendiente`, `aprobado` o `bloqueado`), fecha, responsable y evidencia verificable de cada control y de la revisión visual. Anotar defectos y su resolución; repetir los controles afectados después de corregir. Un check histórico sin evidencia no acredita la revalidación. Si faltan herramientas o no se ejecuta un control, permanece pendiente y bloquea el cierre correspondiente.
++
++Los GIFs y demás previews se conservan fuera de `Assets/`. Si se usa difusión para un concepto nuevo, respetar la aprobación explícita previa a su adaptación y animación exigida por `art-pipeline.md`; esa aprobación no reemplaza los gates por animación.
++
+ ### 3.9 Risks
+ 
+ | Risk | Impact | Mitigation |
+diff --git a/.ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md b/.ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md
+index 4cce66fbdc5208b1b6be5ee830f36f8d3b5548c6..337bf83113a2f66fc4270f18d9d7f46c8635a698 100644
+--- a/.ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md
++++ b/.ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md
+@@ -2,16 +2,19 @@
+ 
+ > Spec: @spec.md
+ > Status: Approved
++> Actualización de gates y T6: aprobada explícitamente junto con `spec.md`.
++
++Los checks de Pachi en T1, T3 y T4 y el estado original de T5 son registros históricos; no acreditan por sí solos los nuevos gates por animación. El arte de combate de Gachi fue descartado por indicación del usuario: T2 y las partes correspondientes de T3 y T4 quedan pendientes. Se conserva su imagen de referencia. La feature continúa `implementation:in-progress`.
+ 
+ ## Requirement Coverage
+ 
+ | Requirement | Tasks | Notes |
+ |-------------|-------|-------|
+-| FR-001, FR-002, FR-003, FR-007 | T1, T2 | Archivos maestros, estados y habilidades por lore |
+-| FR-004 | T4 | Mapeo de triggers |
+-| FR-005 | T3, T4 | Importación y controllers |
+-| FR-006, FR-007, NFR-001, NFR-002 | T1, T2, T5 | Calidad, densidad y legibilidad de habilidades |
+-| NFR-003 | T3, T5 | Alcance e integración segura |
++| FR-001, FR-002, FR-003, FR-007 | T1, T2, T6 | Archivos maestros, estados y habilidades por lore |
++| FR-004 | T4, T6 | Mapeo de triggers |
++| FR-005 | T3, T4, T6 | Importación y controllers |
++| FR-006, FR-007, NFR-001, NFR-002 | T1, T2, T5, T6 | Calidad, densidad y legibilidad de habilidades |
++| NFR-003 | T3, T5, T6 | Alcance e integración segura |
+ 
+ ## Implementation Readiness Check
+ 
+@@ -19,7 +22,7 @@
+ |-------|--------|-------|
+ | Must Have requirements have tasks | Pass | FR-001–FR-007 tienen tareas |
+ | Requirements are covered by design | Pass | El diseño cubre el contrato visual y Animator |
+-| Critical Questions are answered | Pass | No quedan preguntas críticas abiertas |
++| Aprobación de actualización | Pass | Gates y T6 aprobados explícitamente junto con la spec |
+ | Tasks have dependencies, acceptance criteria, files, and verification | Pass | Todas las tareas incluyen dependencia, criterios, archivos y verificación |
+ | Verification commands are known or marked manual/N/A | Pass | Unity Editor y Quality Gates MCP quedan como checks manuales |
+ 
+@@ -28,10 +31,11 @@
+ | Task | Title | Discipline | Dependencies | Status |
+ |------|-------|------------|--------------|--------|
+ | T1 | Crear maestro de Pachi | Art / Aseprite | none | done |
+-| T2 | Crear maestro de Gachi | Art / Aseprite | none | done |
+-| T3 | Importar y generar clips | Art / Unity | T1, T2 | done |
+-| T4 | Conectar controllers y triggers | Scene / Unity | T3 | done |
+-| T5 | Auditar arte e integración | Art / QA | T4 | done |
++| T2 | Crear maestro de Gachi | Art / Aseprite | MCP `aseprite` y `/pixel-art-sprites` disponibles | pending |
++| T3 | Importar y generar clips | Art / Unity | T1, T2 | pending: Gachi |
++| T4 | Conectar controllers y triggers | Scene / Unity | T3 | pending: Gachi |
++| T5 | Auditar arte e integración | Art / QA | T4; T6 para revalidar Pachi | pending: revalidación |
++| T6 | Completar archivos de Pachi e importar en Unity | Art / Aseprite / Unity | Actualización aprobada; MCP `aseprite` y `/pixel-art-sprites` disponibles | pending: bloqueada |
+ 
+ ## Task T1: Crear maestro de Pachi
+ 
+@@ -39,6 +43,8 @@
+ **Dependencies:** none  
+ **Covers:** FR-001, FR-002, FR-003, FR-006, FR-007, NFR-001, NFR-002
+ 
++**Revalidación pendiente:** una inspección de los datos del maestro detectó cinco frames fuente completamente transparentes: índices `1`, `2`, `3`, `17` y `21` contando desde cero, en `Idle`, `Pesado` y `Defensivo`. T6 debe corregirlos y comprobar su reproducción en Unity; los checks históricos no demuestran que el arte actual cumpla los gates.
++
+ ### Work
+ - [x] Crear `Pachi.aseprite` a `64×64`, mirando a `+X`.
+ - [x] Crear tags `Idle`, `Walk`, `Ligero`, `Pesado` y `Defensivo`.
+@@ -63,29 +69,30 @@
+ ## Task T2: Crear maestro de Gachi
+ 
+ **Discipline:** Art / Aseprite  
+-**Dependencies:** none  
++**Dependencies:** MCP `aseprite` y `/pixel-art-sprites` disponibles
++
+ **Covers:** FR-001, FR-002, FR-003, FR-006, FR-007, NFR-001, NFR-002
+ 
+ ### Work
+-- [x] Crear `Gachi.aseprite` a `64×64`, mirando a `+X`.
+-- [x] Crear tags `Idle`, `Walk`, `Ligero`, `Pesado` y `Defensivo`.
+-- [x] Mantener silueta, paleta y proporción esotérica/tarot.
+-- [x] Dibujar `Ligero` con cartas de tarot, `Pesado` con gato espectral y `Defensivo` con limpieza energética.
+-- [x] Aplicar timings de referencia y pivote `Bottom Center`.
++- [ ] Crear `Gachi.aseprite` a `64×64`, mirando a `+X`, a partir de la referencia conservada.
++- [ ] Crear tags `Idle`, `Walk`, `Ligero`, `Pesado` y `Defensivo`.
++- [ ] Mantener silueta, paleta y proporción esotérica/tarot.
++- [ ] Dibujar `Ligero` con cartas de tarot, `Pesado` con gato espectral y `Defensivo` con limpieza energética.
++- [ ] Aplicar timings de referencia y pivote `Bottom Center`.
+ 
+ ### Acceptance Criteria
+-- [x] El archivo contiene los cinco tags requeridos.
+-- [x] Gachi se distingue por silueta y morado predominante.
+-- [x] Las tres acciones se distinguen por cues visuales propios de tarot sin efectos finales.
+-- [x] No hay drift de piso ni píxeles huérfanos.
++- [ ] El archivo contiene los cinco tags requeridos.
++- [ ] Gachi se distingue por silueta y morado predominante.
++- [ ] Las tres acciones se distinguen por cues visuales propios de tarot sin efectos finales.
++- [ ] No hay drift de piso ni píxeles huérfanos.
+ 
+ ### Files
+ - `Assets/Features/Player/Sprites/Gachi.aseprite` — create
+ - `Assets/Features/Player/Sprites/Gachi.aseprite.meta` — create/generated
+ 
+ ### Verification
+-- [x] Ejecutar `view_sprite`, `get_color_stats`, `lint_sprite`, `render_onion_skin`, `get_bounds`, `compare_frames` y `audit_animation`.
+-- [x] Confirmar revisión manual a zoom `1x`.
++- [ ] Ejecutar `view_sprite`, `get_color_stats`, `lint_sprite`, `render_onion_skin`, `get_bounds`, `compare_frames` y `audit_animation`.
++- [ ] Confirmar revisión manual a zoom `1x`.
+ 
+ ## Task T3: Importar y generar clips
+ 
+@@ -94,23 +101,23 @@
+ **Covers:** FR-005, NFR-002, NFR-003
+ 
+ ### Work
+-- [x] Importar ambos `.aseprite` con `Animated Sprite`, `Merge Frame` y clips generados.
+-- [x] Configurar `Filter Mode: Point`, `Compression: None`, `MipMaps: Off`.
+-- [x] Confirmar pivote `Bottom Center` y PPU uniforme.
+-- [x] Conservar pares `.aseprite` + `.meta`.
++- [ ] Importar ambos `.aseprite` con `Animated Sprite`, `Merge Frame` y clips generados.
++- [ ] Configurar `Filter Mode: Point`, `Compression: None`, `MipMaps: Off`.
++- [ ] Confirmar pivote `Bottom Center` y PPU uniforme.
++- [ ] Conservar pares `.aseprite` + `.meta`.
+ 
+ ### Acceptance Criteria
+-- [x] Los clips de los cinco estados existen para Pachi y Gachi.
+-- [x] El importer conserva el pivote y la densidad acordada.
+-- [x] No se generan GIFs ni PNGs intermedios dentro de `Assets/`.
++- [ ] Los clips de los cinco estados existen para Pachi y Gachi.
++- [ ] El importer conserva el pivote y la densidad acordada.
++- [ ] No se generan GIFs ni PNGs intermedios dentro de `Assets/`.
+ 
+ ### Files
+ - `Assets/Features/Player/Sprites/Pachi.aseprite.meta` — modify/generated
+ - `Assets/Features/Player/Sprites/Gachi.aseprite.meta` — modify/generated
+ 
+ ### Verification
+-- [x] Revisar el Inspector de ambos importers.
+-- [x] Confirmar que no aparecen referencias rotas ni warnings críticos.
++- [ ] Revisar el Inspector de ambos importers.
++- [ ] Confirmar que no aparecen referencias rotas ni warnings críticos.
+ 
+ ## Task T4: Conectar controllers y triggers
+ 
+@@ -119,15 +126,15 @@
+ **Covers:** FR-004, FR-005
+ 
+ ### Work
+-- [x] Crear `Pachi.controller` y `Gachi.controller`.
+-- [x] Conectar `EstaCaminando`, `Ataque`, `AtaquePesado` y `Defensivo`.
+-- [x] Conectar eventos de finalización a `AnimacionJugador.FinalizarAccion(...)`.
+-- [x] Mantener `Idle`/`Walk` como estados base y las acciones como estados únicos.
++- [ ] Crear `Pachi.controller` y `Gachi.controller`.
++- [ ] Conectar `EstaCaminando`, `Ataque`, `AtaquePesado` y `Defensivo`.
++- [ ] Conectar eventos de finalización a `AnimacionJugador.FinalizarAccion(...)`.
++- [ ] Mantener `Idle`/`Walk` como estados base y las acciones como estados únicos.
+ 
+ ### Acceptance Criteria
+-- [x] Cada trigger activa el clip correcto.
+-- [x] Cada acción termina y vuelve a un estado base válido.
+-- [x] Los nombres de parámetros coinciden con `AnimacionJugador`.
++- [ ] Cada trigger activa el clip correcto.
++- [ ] Cada acción termina y vuelve a un estado base válido.
++- [ ] Los nombres de parámetros coinciden con `AnimacionJugador`.
+ 
+ ### Files
+ - `Assets/Features/Player/Animations/Pachi.controller` — create
+@@ -136,27 +143,30 @@
+ - `Assets/Features/Player/Animations/Gachi.controller.meta` — create/generated
+ 
+ ### Verification
+-- [x] Abrir ambos controllers y revisar estados/transiciones.
+-- [x] Compilar en Unity Editor sin errores `CS0xxx`.
++- [ ] Abrir ambos controllers y revisar estados/transiciones.
++- [ ] Compilar en Unity Editor sin errores `CS0xxx`.
+ 
+ ## Task T5: Auditar arte e integración
+ 
+ **Discipline:** Art / QA  
+-**Dependencies:** T4  
++**Dependencies:** T4; T6 para la revalidación de Pachi
++
+ **Covers:** FR-006, FR-007, NFR-001, NFR-002, NFR-003
+ 
++Los checks siguientes se reabren para registrar evidencia frente a los gates de la sección 3.8.1 de la spec. Su estado anterior era `done`; pendiente no implica que nunca se hayan realizado.
++
+ ### Work
+-- [x] Revisar los cinco estados de Pachi y Gachi a zoom `1x`.
+-- [x] Confirmar que `Ligero`, `Pesado` y `Defensivo` respetan el mapeo de habilidades por lore.
+-- [x] Verificar densidad, pivote, PPU, filtros y escalas.
+-- [x] Confirmar que no se modificaron escenas o prefabs ajenos.
+-- [x] Registrar cualquier defecto visual como bloqueo de aprobación.
++- [ ] Revisar los cinco estados de Pachi y Gachi a zoom `1x`.
++- [ ] Confirmar que `Ligero`, `Pesado` y `Defensivo` respetan el mapeo de habilidades por lore.
++- [ ] Verificar densidad, pivote, PPU, filtros y escalas cuando corresponda.
++- [ ] Confirmar que no se modificaron escenas o prefabs ajenos, salvo el reemplazo documentado del material descartado en `Nivel_01_Estacion_Adrogue`.
++- [ ] Registrar cualquier defecto visual como bloqueo de aprobación.
+ 
+ ### Acceptance Criteria
+-- [x] Las cinco animaciones de cada personaje pasan los Quality Gates.
+-- [x] Las tres acciones de cada personaje son visualmente distinguibles y respetan su lore.
+-- [x] No hay mixels, halos, drift ni cels faltantes.
+-- [x] El alcance quedó limitado a arte y controllers.
++- [ ] Las cinco animaciones de cada personaje pasan los Quality Gates con evidencia individual.
++- [ ] Las tres acciones de cada personaje son visualmente distinguibles y respetan su lore.
++- [ ] No hay mixels, halos, drift accidental ni cels faltantes o completamente transparentes.
++- [ ] El alcance quedó limitado a arte y controllers.
+ 
+ ### Files
+ - `Assets/Features/Player/Sprites/Pachi.aseprite`
+@@ -165,6 +175,63 @@
+ - `Assets/Features/Player/Animations/Gachi.controller`
+ 
+ ### Verification
+-- [x] Ejecutar los Quality Gates MCP completos.
+-- [x] Compilar en Unity Editor.
+-- [x] Revisar `git diff --check`.
++- [ ] Ejecutar los Quality Gates MCP completos por tag y registrar los resultados.
++- [ ] Compilar en Unity Editor.
++- [ ] Revisar `git diff --check`.
++
++### Registro de gates por personaje y animación
++
++Todos los estados siguientes están pendientes de revalidación: no se encontró evidencia persistida para el contrato detallado en esta actualización. Para aprobar una fila registrar fecha, responsable, versión del maestro e importación examinada, resultado y evidencia de **cada** control de la sección 3.8.1 (lectura visual, paleta/limpieza, movimiento/estructura, ritmo y Unity). Anotar fallos, correcciones y controles repetidos; indicar N/A y su motivo cuando corresponda. No subir previews a `Assets/`.
++
++| Personaje | Tag | Estado | Fecha / responsable | Evidencia y observaciones |
++|-----------|-----|--------|---------------------|---------------------------|
++| Pachi | `Idle` | pendiente | — | Base aprobada; borrador PNG preparado, revisión visual y gates pendientes |
++| Pachi | `Walk` | pendiente | — | — |
++| Pachi | `Ligero` | pendiente | — | — |
++| Pachi | `Pesado` | pendiente | — | Frame transparente; corrección en T6 |
++| Pachi | `Defensivo` | pendiente | — | Frame transparente; corrección en T6 |
++| Gachi | `Idle` | pendiente | — | Base aprobada; borrador PNG preparado, revisión visual y gates pendientes |
++| Gachi | `Walk` | pendiente | — | Arte descartado; pendiente T2 |
++| Gachi | `Ligero` | pendiente | — | Arte descartado; pendiente T2 |
++| Gachi | `Pesado` | pendiente | — | Arte descartado; pendiente T2 |
++| Gachi | `Defensivo` | pendiente | — | Arte descartado; pendiente T2 |
++
++**Borradores `Idle` de ambos personajes:** el usuario aprobó las bases visuales y solicitó adelantar los frames. Cada carpeta `scratch/011-sprites-combate-pachi-gachi/<personaje>/idle/frames/` contiene cuatro PNG `64×64`, previews GIF y `timing.json`: `220 ms` por frame y loop. La verificación independiente `verificar_idle.py` comprobó transparencia binaria, paleta, pies fijos, conectividad y correspondencia de los GIF. Los borradores usan deformación discreta y requieren revisión visual; `scratch/` está ignorado por Git.
++
++**Excepción de secuencia:** el MCP no estaba disponible y no se invocó `animation_workflow_guide` antes de preparar estos borradores. Al disponer del MCP deben revisarse las poses y, si corresponde, rehacerse antes de crear los maestros y ejecutar los Quality Gates y la validación Unity. Ninguno de esos controles se considera aprobado.
++
++## Task T6: Completar archivos de Pachi e importar en Unity
++
++**Discipline:** Art / Aseprite / Unity
++
++**Status:** pending — bloqueada hasta disponer del MCP `aseprite` y la skill `/pixel-art-sprites`
++
++**Dependencies:** actualización de `spec.md` y `tasks.md` aprobada; herramientas anteriores disponibles
++
++**Covers:** FR-001–FR-007, NFR-001–NFR-003
++
++**Base visual:** el usuario aprobó el concepto basado en el retrato de diálogo y su adaptación a `64×64`. El PNG de trabajo está en `scratch/011-sprites-combate-pachi-gachi/pachi/idle-retrato/pachi-idle-retrato-64.png` y su preview en el mismo directorio. La suela izquierda se reconstruyó provisionalmente porque el concepto estaba recortado. `scratch/` está ignorado por Git. Esta aprobación de una pose no acredita los gates de animación, MCP o Unity.
++
++### Work
++- [ ] Partir de la referencia aprobada y del maestro existente `Pachi.aseprite`; invocar `animation_workflow_guide` antes de animar.
++- [ ] Corregir los cinco frames fuente transparentes y continuar las poses de los cinco tags sin cambiar la identidad ni las habilidades aprobadas.
++- [ ] Generar o actualizar los archivos necesarios y realizar la importación directa en Unity, preservando el `.meta`, GUID y referencias existentes.
++- [ ] Conectar o verificar los clips, eventos y estados del controller existente; mantener los previews fuera de `Assets/`.
++- [ ] Registrar los resultados y defectos por tag en T5. No modificar el arte de Gachi, gameplay, escenas ni prefabs en esta tarea.
++
++### Acceptance Criteria
++- [ ] Las cinco animaciones de Pachi cumplen los gates de `spec.md` sección 3.8.1, con evidencia individual y revisión visual a `1x`.
++- [ ] Los clips importados usan PPU `16`, `Point`, compresión `None`, mipmaps desactivados y pivote efectivo `Bottom Center`.
++- [ ] Los eventos y transiciones de las tres acciones están verificados hasta el retorno a `Idle`/`Walk`; cualquier verificación no ejecutada permanece pendiente.
++- [ ] El maestro, su `.meta` y el controller conservan referencias válidas; no se introducen previews en `Assets/`.
++
++### Files
++- `Assets/Features/Player/Sprites/Pachi.aseprite` — modificar maestro existente
++- `Assets/Features/Player/Sprites/Pachi.aseprite.meta` — conservar y actualizar mediante el importer si corresponde
++- `Assets/Features/Player/Animations/Pachi.controller` — verificar y modificar solo si corresponde
++- `.ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md` — registrar evidencia en T5
++
++### Verification
++- [ ] Ejecutar los siete Quality Gates MCP y la revisión visual para cada tag, después de cada pase relevante.
++- [ ] Revisar el importer, clips, pivotes, eventos, transiciones y consola de Unity; registrar evidencia y cualquier limitación.
++- [ ] Confirmar que las referencias no se rompieron y ejecutar `git diff --check`.
+diff --git a/.ai/sdd/specs/012-sprites-combate-juanchi/.status b/.ai/sdd/specs/012-sprites-combate-juanchi/.status
+index 1df6cdb1f3e75bc718a5a99505dcc68c04274bc4..c5978f190d326e4f1901f1ccdd5ba1bced9716a2 100644
+--- a/.ai/sdd/specs/012-sprites-combate-juanchi/.status
++++ b/.ai/sdd/specs/012-sprites-combate-juanchi/.status
+@@ -1 +1 @@
+-spec:approved
++requirements:approved
+diff --git a/.ai/sdd/specs/012-sprites-combate-juanchi/requirements.md b/.ai/sdd/specs/012-sprites-combate-juanchi/requirements.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f80934e99bfbe6865357f681f497b885748dafbb
+--- /dev/null
++++ b/.ai/sdd/specs/012-sprites-combate-juanchi/requirements.md
+@@ -0,0 +1,131 @@
++# Feature: Animaciones de Juanchi
++
++> Status: Approved
++> Source: [PLAN.md](../../PLAN.md) (`F26`), [spec anterior](spec.md) y [pipeline de arte](../../../steering/art-pipeline.md)
++> Last Updated: 2026-12-19
++
++## Resumen
++
++Completar el arte de animación de Juanchi para que sus estados de reposo, movimiento y combate sean reconocibles y coherentes con su diseño existente. El entregable prepara las animaciones para una integración posterior; no implementa los efectos ni la activación funcional de las acciones pesada y defensiva.
++
++El `F26` del plan también contempla conectar los estados al combate. Esa integración queda pendiente fuera de este alcance: aprobar o completar este entregable de arte por sí solo no acredita el cierre completo de `F26` ni desbloquea automáticamente `F27`.
++
++## Objetivos
++
++- Disponer de las cinco animaciones identificables: `Idle`, `Walk`, `Ligero`, `Pesado` y `Defensivo`.
++- Mantener la identidad visual de Juanchi y conservar sus dos golpes ligeros existentes.
++- Preparar arte revisable y coherente con el estándar de pixel art del proyecto, sin alterar el combate actual.
++
++## Historias de usuario
++
++### US-001: Reconocer a Juanchi
++
++**Como** jugador  
++**Quiero** reconocer a Juanchi en reposo, movimiento y combate  
++**Para** mantener la continuidad visual del personaje.
++
++**Criterios de aceptación:**
++- [ ] Se conservan su silueta, vestimenta y paleta base: buzo azul con capucha, pantalón gris y zapatillas blancas con detalles rojos.
++- [ ] La proporción y la línea de apoyo son coherentes entre las poses, salvo desplazamientos intencionales de la acción.
++- [ ] Las dos variantes de golpe ligero mantienen su lectura y respuesta visual existentes.
++
++### US-002: Distinguir los estados
++
++**Como** jugador  
++**Quiero** distinguir reposo, caminata y las tres categorías de acción por sus poses  
++**Para** reconocer qué hace Juanchi sin depender de texto ni efectos finales.
++
++**Criterios de aceptación:**
++- [ ] `Idle` y `Walk` son distinguibles y sus ciclos se reproducen sin saltos accidentales.
++- [ ] `Ligero`, `Pesado` y `Defensivo` son visualmente distinguibles; el pesado comunica mayor contundencia y la defensiva una postura de protección.
++- [ ] Las acciones se pueden revisar como secuencias completas con inicio, acción y recuperación.
++
++## Requisitos funcionales
++
++### FR-001: Cobertura de animaciones — Must Have
++
++WHEN se revisa el entregable de arte de Juanchi  
++THE SYSTEM SHALL incluir `Idle`, `Walk`, `Ligero`, `Pesado` y `Defensivo` como secuencias identificables en una fuente maestra editable  
++SO THAT el personaje disponga de una base visual completa y coherente para su integración posterior.
++
++### FR-002: Identidad visual — Must Have
++
++WHEN se revisa cualquiera de las cinco secuencias  
++THE SYSTEM SHALL conservar el diseño y proporciones reconocibles de Juanchi, con poses legibles y línea de apoyo estable salvo desplazamiento intencional  
++SO THAT las animaciones nuevas no parezcan otro personaje.
++
++### FR-003: Preservación del ligero — Must Have
++
++WHEN se prepara el arte consolidado  
++THE SYSTEM SHALL conservar las dos variantes de golpe ligero existentes y su lectura y ritmo observados, sin alterar los clips ni el comportamiento de combate actuales  
++SO THAT el nuevo arte no introduzca regresiones en el ataque existente.
++
++Las fuentes actuales a contrastar son `Player_Golpe_01.anim` y `Player_Golpe_02.anim`. La revisión posterior debe considerar sus eventos de sonido y finalización y la velocidad efectiva de sus estados, no solo la duración nominal de los clips.
++
++### FR-004: Lectura y reproducción — Must Have
++
++WHEN se previsualiza cada secuencia  
++THE SYSTEM SHALL permitir distinguir reposo, caminata, golpe ligero, golpe pesado y defensa; reproducir reposo y caminata como ciclos y las acciones como secuencias completas  
++SO THAT el equipo pueda evaluar poses y ritmo antes de integrar el arte.
++
++### FR-005: Revisión de calidad — Must Have
++
++WHEN se propone cerrar una animación  
++THE SYSTEM SHALL contar con revisión visual y evidencia de los controles aplicables del pipeline de arte para esa secuencia  
++SO THAT ninguna animación se considere terminada sin verificar su limpieza, continuidad y coherencia visual.
++
++## Requisitos no funcionales
++
++### NFR-001: Legibilidad y continuidad
++
++- Las siluetas y poses deben poder distinguirse a tamaño de juego (`1x`).
++- El personaje debe mantener volumen, paleta y apoyo coherentes entre frames, sin desplazamiento accidental.
++- Las acciones deben ser reconocibles sin depender de efectos visuales finales.
++
++### NFR-002: Coherencia visual
++
++- El arte debe respetar la densidad uniforme, proporción, orientación, transparencia, iluminación y limpieza de píxeles del [pipeline de arte](../../../steering/art-pipeline.md).
++- La aprobación del arte requiere revisar cada secuencia; un control no ejecutado o sin evidencia no cuenta como aprobado.
++
++### NFR-003: No regresión
++
++- La preparación de estas animaciones no modifica daño, alcance, recursos, cooldowns, input ni las referencias de combate actuales.
++- Las fuentes legacy se conservan sin renombrar ni eliminar en esta etapa.
++
++## Fuera de alcance
++
++- Implementar o activar funcionalmente las acciones pesada y defensiva, sus efectos, daño, reglas de recursos o controles.
++- Integrar las animaciones nuevas en el Animator o prefab jugable; esa vinculación y su verificación corresponden a trabajo posterior.
++- Modificar la implementación de combate o sustituir los clips ligeros activos.
++- Rediseñar a Juanchi, crear `Hurt`, `Death`, expresiones adicionales o un ataque especial.
++- Modificar a Pachi o Gachi, implementar cambio de personaje o normalizar masivamente assets y prefabs existentes.
++
++## Decisiones
++
++### D-001: Entregable centrado en arte
++
++**Decisión:** Preparar las animaciones sin implementar la activación funcional ni los efectos de pesado y defensivo.  
++**Motivo:** El usuario acotó expresamente esta etapa a animaciones.  
++**Impacta:** FR-001, FR-004 y Fuera de alcance.
++
++### D-002: Conservar ambos golpes ligeros
++
++**Decisión:** Tomar las dos variantes existentes como referencia de continuidad y mantener intacto el comportamiento actual.  
++**Motivo:** Ambas están conectadas al controlador existente y no se autorizó rediseñar el ataque.  
++**Impacta:** US-001, FR-003 y NFR-003.
++
++### D-003: Migración por etapas
++
++**Decisión:** Migrar únicamente la feature 012 al flujo SDD genérico, comenzando con requisitos en borrador.  
++**Motivo:** El alcance cambió respecto de la spec unificada anterior y debe revisarse antes del diseño.  
++**Impacta:** estado de la feature y aprobación de los requisitos.
++
++## Preguntas
++
++### Q-001: ¿Se implementan las acciones pesada y defensiva en esta etapa?
++
++**Estado:** respondida.  
++**Respuesta:** No; solo se prepara el arte de las animaciones.  
++**Decisión:** D-001.
++
++No quedan preguntas críticas de requisitos abiertas. La selección de fuentes, poses concretas, frames y timings se resolverá durante el diseño y la auditoría visual, sin dar por verificadas las fuentes legacy antes de inspeccionarlas.
+diff --git a/.ai/sdd/specs/012-sprites-combate-juanchi/spec.md b/.ai/sdd/specs/012-sprites-combate-juanchi/spec.md
+index a8ef44fc818180a9dde991b88f6e9b5fb7b377cb..66c1a3db145356af20b3b47515bed04664f80ca4 100644
+--- a/.ai/sdd/specs/012-sprites-combate-juanchi/spec.md
++++ b/.ai/sdd/specs/012-sprites-combate-juanchi/spec.md
+@@ -1,7 +1,8 @@
+ # Feature: Completar Sprites y Contrato de Juanchi
+ 
+ > Plan: @../../PLAN.md
+-> Status: Approved
++> Status: Histórico — no vigente para ejecución
++> La aprobación anterior correspondía al flujo `sdd-game-*` y a un alcance distinto. La feature 012 se migra al flujo SDD genérico; el estado vigente está en `.status` y los requisitos vigentes están en [requirements.md](requirements.md). Este documento se conserva únicamente como antecedente.
+ 
+ ## 1. Overview
+ 
+diff --git a/.ai/sdd/specs/012-sprites-combate-juanchi/tasks.md b/.ai/sdd/specs/012-sprites-combate-juanchi/tasks.md
+index ec092b9269390a0084470ae5b4fd5bb78cd5384d..b928472794f1eb13eb77515bed71b76d91fe2052 100644
+--- a/.ai/sdd/specs/012-sprites-combate-juanchi/tasks.md
++++ b/.ai/sdd/specs/012-sprites-combate-juanchi/tasks.md
+@@ -1,7 +1,8 @@
+ # Tasks: Completar Sprites y Contrato de Juanchi
+ 
+ > Spec: @spec.md
+-> Status: Approved
++> Status: Histórico — no vigente para ejecución
++> Esta cola pertenecía a la spec unificada aprobada anteriormente. No autoriza implementación: la feature 012 está migrando al flujo SDD genérico y su alcance vigente está en [requirements.md](requirements.md). Las tareas se redefinirán después de aprobar el diseño.
+ 
+ ## Requirement Coverage
+ 
+diff --git a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/.status b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/.status
+index 1df6cdb1f3e75bc718a5a99505dcc68c04274bc4..62b5be74f92567abcb0d5ef599b8860ced013cde 100644
+--- a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/.status
++++ b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/.status
+@@ -1 +1 @@
+-spec:approved
++implementation:in-progress
+diff --git a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/integracion-unity.md b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/integracion-unity.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9be1f8fd3d004058394bdefd4e619d8c59156c46
+--- /dev/null
++++ b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/integracion-unity.md
+@@ -0,0 +1,59 @@
++# Integración Unity: Luz Mala y espectros
++
++> Estado: preparada parcialmente; requiere Unity 6000.5.9f1 en la otra máquina.
++> Los grafos, controladores y prefabs todavía no están creados ni validados.
++
++## Preparación
++
++1. Abrir el proyecto en Unity y confirmar que compila sin errores. Comprobar que `Atacar Cuerpo a Cuerpo` aparece en el catálogo de Unity Behavior.
++2. Abrir `Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity`, entrar en Play Mode y revisar los resultados individuales de ataque, aparición y distancia en Console. La escena prueba nodos aislados: **no** acredita los grafos ni los prefabs.
++3. Repetir las regresiones existentes de `PruebaAlmaMula.unity` y `PruebaProyectiles.unity`, especialmente daño, muerte y fade de `SaludEnemigo`.
++
++## Behavior Graphs pendientes
++
++Crear y verificar en el editor de Unity Behavior:
++
++- `Assets/Features/Enemies/Espectros/Behavior/EspectroMelee.asset`: buscar al objetivo y, dentro del rango, ejecutar `AtacarCuerpoACuerpoAction`.
++- `Assets/Features/Enemies/Espectros/Behavior/EspectroProyectil.asset`: priorizar retirada mediante `ReposicionarDeObjetivoAction` cuando el objetivo esté demasiado cerca y la acción esté disponible; disparar mediante `DispararProyectilAction` cuando haya alineación, rango y cooldown disponible; en otro caso, buscar y alinear con `BuscarYPosicionarObjetivoAction`.
++
++Vincular `Self` y las variables del Blackboard de cada nodo; usar el tag `Player`. Las guardas compuestas deben exigir **todas** sus condiciones. Configurar repetición y reevaluación de prioridades, y comprobar en Play Mode que la retirada se activa cuando el jugador entra en el rango mínimo. La retirada existente puede terminar antes de la distancia segura por obstáculos o duración máxima.
++
++No copiar ciegamente el grafo de Alma Mula: su revisión registra guardas OR donde se esperaba AND. Unity Behavior distingue el asset de autoría del subasset runtime `BehaviorGraph`; asignar al agente el grafo runtime que corresponda.
++
++## Prefabs y controlador pendientes
++
++- `EspectroMelee.prefab`: `SpriteRenderer`, `Animator`, `Rigidbody2D` cinemático, collider, `SaludEnemigo`, `ControladorEnemigo2D`, `AparicionEspectro` y `BehaviorGraphAgent` con el grafo melee.
++- `EspectroProyectil.prefab`: los mismos componentes más `LanzadorProyectiles` y `PuntoSalidaProyectil`. Asignar el prefab existente `Assets/Features/Projectiles/Prefabs/ProyectilPlaceholder.prefab`, el punto de salida y `tagsPermitidos = ["Player"]`; vincular el grafo de proyectil.
++- `LuzMala.prefab`: solo `SpriteRenderer` y `Animator`, sin componentes de combate.
++- `Espectro.controller`: preparar parámetros `EstaCaminando`, `Atacar` y `Grito`. Los clips reales y la configuración visual se completan tras T9; las dos variantes tienen ataques visuales diferentes.
++
++Conservar escala `(1,1,1)`, PPU canónico y volteo mediante `flipX`. Hasta T9, las referencias visuales pueden quedar vacías; no incorporar los PNG temporales de `scratch/` como arte final.
++
++## Pendientes
++
++- Compilar y ejecutar todas las pruebas en Unity; las 25 pruebas de lógica y 20 de fade ejecutadas con dobles .NET **no** sustituyen esa validación.
++- Crear y validar los dos grafos, los prefabs y el controlador; no se fabricaron assets de Behavior sin el editor.
++- Conciliar la telegrafía visual del melee con NFR-001.
++- Crear los maestros `.aseprite`, obtener el gate humano y validar sprites y animaciones en Unity según T9.
++
++## Evidencia local con dobles
++
++Desde `scratch/013-luz-mala-lacayos-espectrales/unity-logic-shim/`:
++
++```sh
++export DOTNET_CLI_HOME="$PWD/.dotnet" NUGET_PACKAGES="$PWD/.nuget/packages" DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
++dotnet build LogicShim.csproj --configfile NuGet.Config --disable-build-servers --no-incremental
++dotnet run --project LogicShim.csproj --no-build --no-restore
++```
++
++Resultado: compilación con un aviso `CS0649` del campo serializado de audio y **25/25** casos aprobados.
++
++Desde `scratch/SaludAlphaHarness/`:
++
++```sh
++export DOTNET_CLI_HOME="$PWD/.dotnet" NUGET_PACKAGES="$PWD/.nuget/packages" DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
++dotnet build SaludAlphaHarness.csproj --configfile NuGet.Config --disable-build-servers
++dotnet run --project SaludAlphaHarness.csproj --no-build --no-restore
++```
++
++Resultado: compilación sin errores y **20/20** casos aprobados. Estos harnesses no ejecutan Unity ni prueban sus grafos, serialización o física real.
+diff --git a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md
+index e3d41f373d699d38794eeefa4b1926488598abc5..35cd4da49c86808c3af3040848e97baa2f5fc966 100644
+--- a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md
++++ b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/spec.md
+@@ -60,7 +60,7 @@ El alcance reutiliza el ecosistema ya existente de enemigos (`ControladorEnemigo
+ 
+ **Criterios de aceptación:**
+ 
+-- [ ] Las dos variantes comparten silueta pero se distinguen por recolor y por un detalle distintivo (orbe/runa) en la variante de proyectil.
++- [ ] Las dos variantes comparten diseño corporal base pero se distinguen por recolor y por un detalle distintivo (orbe/runa) en la variante de proyectil; sus poses de ataque son diferentes.
+ - [ ] El espectro aparece con un desvanecimiento de entrada (fade-in) y, al morir, se desvanece (fade-out) y deja de actuar sin daño residual ni errores.
+ 
+ ### Functional Requirements
+@@ -86,7 +86,7 @@ SO THAT el golpe sea legible y justo.
+ #### FR-003: Variante de proyectil — Must Have
+ 
+ WHEN el espectro de proyectil está activo con un objetivo válido  
+-THE SYSTEM SHALL mantener distancia alineándose verticalmente (reutilizando `BuscarYPosicionarObjetivoAction` con `PriorizarAlineacionVertical = true`) y disparar en horizontal reutilizando `DispararProyectilAction` sobre `LanzadorProyectiles`  
++THE SYSTEM SHALL mantener distancia alineándose verticalmente (reutilizando `BuscarYPosicionarObjetivoAction` con `PriorizarAlineacionVertical = true`), retirarse mediante `ReposicionarDeObjetivoAction` cuando el objetivo esté demasiado cerca y disparar en horizontal reutilizando `DispararProyectilAction` sobre `LanzadorProyectiles`
+ SO THAT el proyectil respete las reglas de daño, tags, exclusión del emisor y pool de la Spec 003 sin duplicar lógica.
+ 
+ #### FR-004: Distinción visual entre variantes — Must Have
+@@ -143,7 +143,7 @@ SO THAT el impacto se perciba de inmediato.
+ 
+ - Luz Mala como enemigo combatible/derrotable y su IA de invocación de lacayos (futuro).
+ - Lógica de spawn automático de espectros por la Luz Mala en gameplay: los lacayos se colocan por diseño de nivel.
+-- Reposicionamiento/retirada y embestida en los espectros (pertenecen a Alma Mula, Spec 004).
++- Embestida en los espectros y retirada del espectro melee. La variante de proyectil sí reutiliza la retirada existente cuando el objetivo está demasiado cerca (`D-013`).
+ - Proyectiles diagonales o teledirigidos.
+ - Patrones por fases de salud.
+ - Producción de audio nuevo (solo cablear clips opcionales si existen).
+@@ -153,7 +153,8 @@ SO THAT el impacto se perciba de inmediato.
+ 
+ #### D-001: Behavior Graphs compuestos + una acción atómica nueva
+ 
+-**Decision:** Componer cada variante como un Behavior Graph que reutiliza `BuscarYPosicionarObjetivoAction`, `DispararProyectilAction` y `ObjetivoEnRangoCondition`, agregando una única acción nueva `AtacarCuerpoACuerpoAction` para el melee.  
++**Decision:** Componer cada variante como un Behavior Graph que reutiliza `BuscarYPosicionarObjetivoAction`, `DispararProyectilAction` y `ObjetivoEnRangoCondition`; la variante de proyectil también reutiliza `ReposicionarDeObjetivoAction` para retirarse. Se agrega una única acción nueva `AtacarCuerpoACuerpoAction` para el melee.
++
+ **Reason:** Maximiza el reuso del ecosistema existente (Spec 004) y mantiene a los espectros como enemigos simples y consistentes, sin inventar un script monolítico nuevo.  
+ **Source:** Dirección A confirmada en `/sdd-game-idea`.  
+ **Impacts:** US-002, US-003, FR-002, FR-003, NFR-003, tasks T4–T6.
+@@ -186,9 +187,10 @@ SO THAT el impacto se perciba de inmediato.
+ **Source:** lectura directa de `LanzadorProyectiles.cs` y `DispararProyectilAction.cs`.  
+ **Impacts:** FR-003, US-003, task T6.
+ 
+-#### D-006: Distinción por recolor + detalle, lienzo compartido
++#### D-006: Distinción por recolor + detalle, escala compartida
++
++**Decision:** La referencia de escala es `64x64`, ampliable cuando una pose lo requiera; variante melee con paleta fría (espectral azul/violeta), variante de proyectil con paleta cálida (ámbar/verde) + un orbe/runa flotante detrás del personaje.
+ 
+-**Decision:** Mismo lienzo `64x64`; variante melee con paleta fría (espectral azul/violeta), variante de proyectil con paleta cálida (ámbar/verde) + un orbe/runa flotante dibujado en el sprite.  
+ **Reason:** Legibilidad inmediata en oleada sin duplicar la silueta ni romper densidad.  
+ **Source:** Q de exploración "distinción visual".  
+ **Impacts:** FR-004, US-004, tasks T1–T2.
+@@ -202,12 +204,67 @@ SO THAT el impacto se perciba de inmediato.
+ 
+ #### D-008: Arte base asistido por difusión con gate de aprobación y limpieza Aseprite
+ 
+-**Decision:** Para los sprites de esta feature (Espectro melee, EspectroProyectil y LuzMala), se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similar), seguido de un **gate de aprobación explícita del usuario** sobre el concepto, y finalizar adaptando/recortando/cuantizando/limpiando al lenguaje pixel art en Aseprite; las salidas crudas de difusión se mantienen **fuera de `Assets/`**.  
++**Decision:** Para los sprites de esta feature (Espectro melee, EspectroProyectil y LuzMala), se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similar), seguido de un **gate de aprobación explícita del usuario** sobre el concepto. La adaptación puede producir primero PNG de trabajo a resolución nativa; el acabado final se conserva en Aseprite. Las salidas crudas de difusión se mantienen **fuera de `Assets/`**.
++
+ **Reason:** El usuario solicitó incorporar este flujo híbrido al diseño de sprites; agiliza la exploración de conceptos manteniendo el control de calidad final en Aseprite.  
+ **Source:** Instrucción directa del usuario (cambio solicitado sobre esta spec).  
+ **Impacts:** FR-004, FR-006, tareas T1–T3, §3.6.  
+ **Note:** Extiende el alcance de `P-006` (que hoy habilita difusión para retratos close-up e ilustraciones de UI) a sprites de gameplay; se recomienda reflejarlo en `.ai/steering/principles.md` y `.ai/steering/art-pipeline.md` en una actualización de steering aparte.
+ 
++#### D-009: PNG nativos primero; maestros Aseprite con gate humano
++
++**Decision:** Producir las poses y animaciones como PNG de trabajo a densidad nativa, con lienzo adecuado a cada pose y con orden y duraciones documentados. Tras aprobar cada PNG base, generar sus frames; luego T9 ensamblará los tres maestros `.aseprite` y requerirá validación humana explícita antes de la integración.
++
++**Reason:** El MCP de Aseprite no está disponible de forma fiable y no debe bloquear la preparación del arte.
++
++**Verification:** Conservar los controles de arte y animación; usar MCP cuando esté disponible o registrar comprobaciones manuales/equivalentes cuando no lo esté. La aprobación visual no reemplaza la verificación técnica ni la importación posterior en Unity.
++
++**Source:** Instrucción directa del usuario.
++
++**Impacts:** T1–T3, T6–T7, T9, §§3.6 y 3.9.
++
++#### D-010: Gestos de ataque diferenciados
++
++**Decision:** El melee levanta una garra y avanza visualmente hacia el enemigo durante el rasguño, incluso fuera del cuadrado de referencia, sin escalar el personaje. La variante de proyectil termina su animación con ambos brazos extendidos, siguiendo la imagen de referencia aceptada por el usuario, y con el orbe detrás. El proyectil no se dibuja en los frames: se agrega en Unity. El orbe es un distintivo del personaje, no el proyectil lanzado.
++
++**Reason:** El usuario solicitó ataques más expresivos y diferenciados sin deformar brazos ni manos.
++
++**Impacts:** FR-004, T1–T2 y §3.6. El diseño corporal y las poses `Idle`/`Walk` siguen compartidos; `Attack` usa poses específicas por variante.
++
++#### D-011: Lienzo ampliable sin cambiar la densidad
++
++**Decision:** `64x64` es una referencia para las proporciones del diseño base, no un límite estricto para las poses. Ampliar el lienzo cuando un ataque, brazo o aura lo necesite sin reducir, estirar ni reescalar el personaje; conservar PPU y densidad de píxeles.
++
++**Assembly:** Un archivo `.aseprite` tiene un lienzo común para todos sus frames. Al ensamblar PNG de distintos tamaños, usar un lienzo que contenga todas las poses, completar con transparencia y documentar los offsets para conservar el mismo anclaje corporal y pivote entre frames. Verificar después la alineación en Unity.
++
++**Source:** Aclaración directa del usuario.
++
++**Impacts:** D-006, D-009, T1–T3, T9 y §3.6.
++
++#### D-012: Integración funcional antes del arte final
++
++**Decision:** Preparar scripts, behaviors, prefabs y pruebas sin esperar los maestros `.aseprite`, usando referencias visuales provisionales cuando sean necesarias. La creación de los maestros, su gate humano y la validación de sprites y animaciones en Unity permanecen pendientes.
++
++**Source:** Instrucción directa del usuario.
++
++**Impacts:** T4–T9. El gate de T9 sigue siendo obligatorio antes de dar por finalizada la integración visual.
++
++#### D-013: Retirada del espectro de proyectil
++
++**Decision:** Si el objetivo entra en el rango mínimo, la variante de proyectil reutiliza `ReposicionarDeObjetivoAction` para alejarse cuando sea posible. La retirada está sujeta a obstáculos y cooldown; no se agrega al melee.
++
++**Reason:** El usuario confirmó que el lanzador debe retroceder al acercarse el jugador, resolviendo la discrepancia entre FR-003 y la exclusión anterior.
++
++**Impacts:** FR-003, T6 y T8.
++
++#### D-014: Fade de muerte desde el alpha actual
++
++**Decision:** Corregir `SaludEnemigo` para que el flash conserve el alpha vigente y el fade-out comience desde ese valor, sin restaurar una opacidad obsoleta al terminar el flash.
++
++**Reason:** El usuario autorizó modificar el componente compartido y probar regresiones; morir durante el fade-in no debe producir un salto a opaco.
++
++**Impacts:** FR-005 y T10; probar también enemigos existentes.
++
+ ### Questions
+ 
+ #### Q-001: ¿Ataque melee como acción atómica o script liviano?
+@@ -233,7 +290,7 @@ SO THAT el impacto se perciba de inmediato.
+ Los espectros se ensamblan como prefabs de composición (`ControladorEnemigo2D` + `SaludEnemigo` + `Rigidbody2D`/`Collider2D` + `BehaviorGraphAgent` + `Animator`; la variante de proyectil añade `LanzadorProyectiles`). Cada variante usa su propio Behavior Graph:
+ 
+ - **Melee:** `Selector[ ObjetivoEnRangoCondition → AtacarCuerpoACuerpoAction ; BuscarYPosicionarObjetivoAction ]` (persigue con `PriorizarAlineacionVertical = false` y `RangoDeseado` corto).
+-- **Proyectil:** `Selector[ (ObjetivoAlineadoVerticalmenteCondition + AccionDisponibleCondition) → DispararProyectilAction ; BuscarYPosicionarObjetivoAction ]` (mantiene distancia con `PriorizarAlineacionVertical = true`).
++- **Proyectil:** selector con reevaluación de prioridades: si el objetivo está dentro del rango mínimo y la retirada está disponible → `ReposicionarDeObjetivoAction`; si está alineado, en rango y el disparo está disponible → `DispararProyectilAction`; en otro caso → `BuscarYPosicionarObjetivoAction` con `PriorizarAlineacionVertical = true`. Las guardas compuestas deben exigir todas sus condiciones.
+ 
+ Se agrega **una** acción atómica nueva (`AtacarCuerpoACuerpoAction`) en la carpeta compartida de enemigos y un helper `AparicionEspectro` (fade-in). No se modifica ningún archivo de Spec 003 ni el `ControladorEnemigo2D` existente.
+ 
+@@ -301,29 +358,30 @@ Se reutilizan sin modificar: `ControladorEnemigo2D`, `SaludEnemigo`, `LanzadorPr
+ 
+ ### 3.6 Asset & Animation Contract
+ 
+-**Flujo de arte (híbrido, ver `D-008`):** concepto/arte base por difusión (Nano Banana / GPT / similar) → **gate de aprobación del usuario** → adaptación/cuantización/limpieza a pixel art en Aseprite → Quality Gates MCP. Las salidas crudas de difusión quedan fuera de `Assets/` (no se commitean).
++**Flujo de arte (ver `D-008`, `D-009` y `D-012`):** concepto aprobado → PNG base a resolución nativa y aprobación visual → PNG por frame con orden y duraciones → ensamblado en `.aseprite` → controles de calidad y **gate humano** → integración visual definitiva en Unity. La integración funcional puede prepararse antes del arte final. Las salidas crudas de difusión, PNG y previews de trabajo quedan fuera de `Assets/` (no se commitean).
+ 
+ #### Espectro (melee y proyectil)
+ 
+ - **Archivo destino:** `Assets/Features/Enemies/Espectros/Sprites/Espectro.aseprite` y `EspectroProyectil.aseprite`
+-- **Lienzo y proporción:** `64x64` px (referencia Juancito ~52 px; densidad 1:1, mirando a `+X`)
++- **Lienzo y proporción:** `64x64` px como referencia del diseño base (Juancito ~52 px; densidad 1:1, mirando a `+X`). Las poses pueden requerir lienzos mayores; conservar la escala y el anclaje del personaje (`D-011`).
+ - **PPU / Escala en Prefab:** PPU canónico (16) | `Transform.localScale = (1, 1, 1)` | volteo por `SpriteRenderer.flipX`
+ - **Pivote:** `Bottom Center`
+ - **Silueta:** espíritu flotante con cuerpo inferior ondulado (cola de espectro, sin piernas definidas)
+ - **Paleta (máx. ~10 colores):**
+   - Melee (fría): contorno violeta oscuro + cuerpo azul/violeta + luz cian
+-  - Proyectil (cálida): recolor a ámbar/verde + orbe/runa flotante destacado
++  - Proyectil (cálida): recolor a ámbar/verde + orbe/runa flotante destacado detrás del personaje
+ - **Tags y Timings:**
+   - `Idle`: 4 frames (~220 ms, loop/pingpong)
+   - `Walk`: 6 frames (~120 ms, loop)
+-  - `Attack`: 4–6 frames (anticipación 120–180 ms, strike 50–80 ms, recuperación 100–150 ms, once) — melee y cast de proyectil
++  - `Attack`: 4–8 frames, once. Melee: anticipación 120–180 ms, strike 50–80 ms y recuperación 100–150 ms; cast: anticipación y extensión hacia la pose final aprobada. Conciliar el ritmo melee con NFR-001 antes de aprobarlo.
++- **Gestos de `Attack`:** melee levanta una garra y avanza visualmente para rasgar hacia el enemigo; proyectil termina con ambos brazos extendidos hacia `+X` como en la referencia aprobada, sin dibujar el proyectil en la animación (`D-010`).
+ - **Parámetros de Animator:** `EstaCaminando` (Bool), `Atacar` (Trigger, melee), `Grito` (Trigger, cast de proyectil)
+ - **Aparición/muerte:** por código (fade-in `AparicionEspectro`; fade-out `SaludEnemigo`), sin tags `Spawn`/`Death`
+ 
+ #### Luz Mala (asset)
+ 
+ - **Archivo destino:** `Assets/Features/Enemies/LuzMala/Sprites/LuzMala.aseprite`
+-- **Lienzo y proporción:** `64x64` px (orbe ~20–28 px + aura irradiante)
++- **Lienzo y proporción:** `64x64` px como referencia (orbe ~20–28 px + aura irradiante); ampliable sin cambiar la densidad si el aura lo requiere (`D-011`).
+ - **Pivote:** `Center` (orbe flotante)
+ - **Paleta (máx. ~10 colores):** núcleo blanco/amarillo + anillos de aura ámbar → violeta
+ - **Tags y Timings:** `Idle`: 6–8 frames (~150 ms, loop/pingpong) con flotación vertical + pulso de aura
+@@ -392,7 +450,7 @@ Se reutilizan sin modificar: `ControladorEnemigo2D`, `SaludEnemigo`, `LanzadorPr
+   4. Distinción visual: recolor + detalle presentes en la variante de proyectil.
+   5. Reuso: un segundo GameObject genérico ejecuta `AtacarCuerpoACuerpoAction` con otros parámetros.
+ - **Auditoría de arte (art-pipeline.md, PowerShell solo-lectura):** verificar `spritePixelsToUnits`/`filterMode` de los nuevos `.aseprite.meta` y `localScale = (1, 1, 1)` en los prefabs nuevos.
+-- **Quality Gates Aseprite MCP:** `view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`, `get_bounds`/`compare_frames` para cada `.aseprite` nuevo.
++- **Quality Gates de arte:** verificar cada PNG y cada `.aseprite` nuevo; usar `view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`, `get_bounds`/`compare_frames` con MCP cuando esté disponible o registrar controles manuales/equivalentes cuando no lo esté. El gate humano de T9 sigue pendiente hasta revisar explícitamente los maestros.
+ - **Regresión Spec 003:** abrir `PruebaProyectiles.unity` y confirmar que `ValidadorProyectilesPlayMode` sigue en PASS (no se modifican archivos de Spec 003).
+ 
+ ### 3.10 Risks
+diff --git a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md
+index d85c8835dc96d3ffc887c79b630fcdb098bae86e..8a0ec122addd569bafed71a5645c7fb28ca7f873 100644
+--- a/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md
++++ b/.ai/sdd/specs/013-luz-mala-lacayos-espectrales/tasks.md
+@@ -10,9 +10,9 @@
+ | FR-001 | T6 | Prefabs + muerte limpia |
+ | FR-002 | T4, T6 | Acción melee + grafo melee |
+ | FR-003 | T6 | Grafo proyectil (reuso) |
+-| FR-004 | T1, T2 | Sprites + distinción |
++| FR-004 | T1, T2, T9 | PNG, maestros + distinción |
+ | FR-005 | T5, T6 | Fade-in + fade-out |
+-| FR-006 | T3, T7 | Luz Mala asset |
++| FR-006 | T3, T9, T7 | PNG, maestro + Luz Mala asset |
+ | FR-007 | T4, T5, T6 | Clips opcionales |
+ | FR-008 | T6 | Flash/tambaleo SaludEnemigo |
+ | NFR-001 | T4, T6 | Telegrafía y orientación |
+@@ -33,84 +33,90 @@
+ 
+ | Task | Title | Discipline | Dependencies | Status |
+ |------|-------|------------|--------------|--------|
+-| T1 | Espectro base `.aseprite` (melee) | Art | none | pending |
+-| T2 | EspectroProyectil `.aseprite` (recolor + orbe/runa) | Art | T1 | pending |
+-| T3 | LuzMala `.aseprite` (orbe + aura) | Art | none | pending |
+-| T4 | `AtacarCuerpoACuerpoAction.cs` | C# | none | pending |
+-| T5 | `AparicionEspectro.cs` | C# | none | pending |
+-| T6 | `Espectro.controller` + prefabs + Behavior Graphs | Scene/Prefab | T1, T2, T4, T5 | pending |
+-| T7 | `LuzMala.prefab` (asset) | Scene/Prefab | T3 | pending |
+-| T8 | `ValidadorEspectroPlayMode.cs` + `PruebaEspectro.unity` | Scene/Test | T6 | pending |
+-
+-## Task T1: Espectro base `.aseprite` (melee)
++| T1 | PNG del espectro melee y sus animaciones | Art | none | in-progress |
++| T2 | PNG del espectro proyectil y sus animaciones | Art | T1 (base aprobada; cierre tras T1) | in-progress |
++| T3 | PNG de Luz Mala y su animación | Art | none | in-progress |
++| T4 | `AtacarCuerpoACuerpoAction.cs` | C# | none | in-progress |
++| T5 | `AparicionEspectro.cs` | C# | none | in-progress |
++| T6 | `Espectro.controller` + prefabs + Behavior Graphs | Scene/Prefab | T4, T5; T9 para arte final | pending |
++| T7 | `LuzMala.prefab` (asset) | Scene/Prefab | T9 para arte final | pending |
++| T8 | `ValidadorEspectroPlayMode.cs` + `PruebaEspectro.unity` | Scene/Test | T6 para validación integral | in-progress |
++| T9 | Ensamblado `.aseprite` y gate de validación humana | Art | T1, T2, T3 | pending |
++| T10 | Corregir y validar el fade de `SaludEnemigo` | C# / Test | none | in-progress |
++
++## Task T1: PNG del espectro base (melee)
+ 
+ **Discipline:** Art  
+ **Dependencies:** none  
+ **Covers:** FR-004, NFR-003
+ 
+ ### Work
+-- [ ] Generar el concepto/arte base del espectro con difusión (Nano Banana / GPT / similar) y someterlo a **gate de aprobación del usuario** (salidas crudas fuera de `Assets/`).
+-- [ ] Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto a pixel art en Aseprite.
+-- [ ] Crear `Assets/Features/Enemies/Espectros/Sprites/Espectro.aseprite` (lienzo `64x64`, paleta fría ~10 colores).
+-- [ ] Silueta plana de espíritu flotante (cuerpo inferior ondulado, sin piernas) mirando a `+X`.
+-- [ ] Sombreado top-left + contorno `1 px`; tags `Idle` (4f), `Walk` (6f), `Attack` (4–6f).
+-- [ ] Quality Gates Aseprite MCP: `view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`.
++- [x] Aprobar el concepto y el PNG base del espectro melee.
++- [ ] Crear PNG a densidad nativa, a partir del diseño aprobado: `Idle` (4f), `Walk` (6f) y `Attack` (4–8f); documentar lienzo, anclaje, orden, duraciones y reproducción de cada secuencia.
++- [ ] Animar `Attack` con una garra levantada y avance visual hacia el enemigo, permitiendo que la pose exceda el cuadrado de referencia sin escalar al personaje (`D-010`).
++- [ ] Mantener espíritu flotante sin piernas mirando a `+X`, paleta fría ~10 colores, sombreado top-left y contorno de `1 px`.
++- [ ] Revisar las secuencias a `1x` y ampliadas por vecino más cercano; solicitar aprobación visual humana.
+ 
+ ### Acceptance Criteria
+-- [ ] Silueta legible a `1x`, sin píxeles sueltos ni colores fuera de paleta.
+-- [ ] Tags `Idle`, `Walk`, `Attack` con timings del contrato (§3.6).
++- [ ] PNG RGBA con `64x64` como referencia de escala y lienzo ampliado si la pose lo requiere; transparencia binaria, silueta legible a `1x`, sin píxeles sueltos ni colores fuera de paleta.
++- [ ] Frames, orden y duraciones de `Idle`, `Walk` y `Attack` conformes al contrato (§3.6), con aprobación visual.
+ 
+ ### Files
+-- `Assets/Features/Enemies/Espectros/Sprites/Espectro.aseprite` — create
+-- `Assets/Features/Enemies/Espectros/Sprites/Espectro.aseprite.meta` — create (auto)
++- `scratch/013-luz-mala-lacayos-espectrales/png/espectro-melee/` — PNG y previews de trabajo, fuera de `Assets/`.
+ 
+ ### Verification
+-- [ ] `view_sprite` (MCP) muestra los 3 tags; `get_color_stats` sin colores extraños; `lint_sprite` sin huérfanos; `audit_animation` sin cels rotos.
++- [ ] Comprobar dimensiones, alpha, paleta, límites, orden y duraciones; revisar poses, secuencias y lectura a `1x`.
++
++**Revisión de ataque:** El usuario aceptó visualmente `Attack-v11-lunge-pulido` el 2026-12-19, reconociendo que el melee conserva aspectos mejorables y sin solicitar más iteraciones. El avance en el sprite no implica mover el `Transform` ni el collider.
++
++**Pendiente técnico:** El ataque aceptado anticipa 180 ms según §3.6, mientras NFR-001 pide ~250–350 ms de telegrafía melee. Conciliar el ritmo visual y el de gameplay al integrar T4/T6; no se ha validado una solución.
+ 
+-## Task T2: EspectroProyectil `.aseprite` (recolor + orbe/runa)
++## Task T2: PNG del espectro proyectil
+ 
+ **Discipline:** Art  
+-**Dependencies:** T1  
++**Dependencies:** PNG base aprobado de T1; el cierre de T2 depende del cierre de T1
++
+ **Covers:** FR-004
+ 
+ ### Work
+-- [ ] Concepto del detalle distintivo (orbe/runa) por difusión si se desea, con **gate de aprobación del usuario** (salidas crudas fuera de `Assets/`).
+-- [ ] Derivar de `Espectro.aseprite` (copiar y recolorar a paleta cálida ámbar/verde).
+-- [ ] Añadir el detalle distintivo (orbe/runa flotante) en la variante de proyectil.
+-- [ ] Guardar como `EspectroProyectil.aseprite` manteniendo los mismos tags/timings.
+-- [ ] Quality Gates Aseprite MCP.
++- [x] Aprobar el diseño corporal base y el recolor ámbar/verde del espectro de proyectil.
++- [ ] Reubicar el orbe detrás del personaje en el reposo y las secuencias; revisar la continuidad de su posición.
++- [ ] Derivar `Idle` y `Walk` de T1 conservando la silueta; crear `Attack` específico cuyo último frame coincida con la pose de brazos extendidos aceptada por el usuario, sin proyectil dibujado (`D-010`). Documentar orden y duraciones.
++- [ ] Revisar las secuencias a `1x` y solicitar aprobación visual humana.
+ 
+ ### Acceptance Criteria
+-- [ ] Silueta base idéntica a T1, paleta cálida + detalle distintivo visible a `1x`.
+-- [ ] Tags `Idle`, `Walk`, `Attack` idénticos en estructura a T1.
++- [ ] PNG RGBA con `64x64` como referencia de escala y lienzo ampliado si la pose lo requiere; alpha binario, silueta base idéntica a T1 y detalle distintivo visible a `1x`.
++- [ ] `Idle` y `Walk` comparten las poses de T1; el último frame de `Attack` muestra la pose de referencia aceptada, con ambos brazos extendidos y sin proyectil dibujado. El orbe permanece detrás y las secuencias cuentan con aprobación visual.
+ 
+ ### Files
+-- `Assets/Features/Enemies/Espectros/Sprites/EspectroProyectil.aseprite` — create
++- `scratch/013-luz-mala-lacayos-espectrales/png/espectro-proyectil/` — PNG y previews de trabajo, fuera de `Assets/`.
+ 
+ ### Verification
+-- [ ] `view_sprite` (MCP) confirma recolor + detalle; `get_color_stats` sin colores extraños.
++- [ ] Comprobar dimensiones, alpha y paleta; verificar la silueta compartida en base, `Idle` y `Walk`, y revisar detalle y poses específicas de `Attack`.
++
++**Revisión de ataque:** El usuario aprobó visualmente `Attack-v13-fluido` el 2026-12-19. La pose final se recuperó de su imagen en `png/espectro-proyectil/pose-final-aprobada/`; el orbe permanece detrás. Hay propuestas de `Idle` y `Walk` con orbe posterior en `orbe-atras-secuencias/`.
+ 
+-## Task T3: LuzMala `.aseprite` (orbe + aura)
++## Task T3: PNG de Luz Mala (orbe + aura)
+ 
+ **Discipline:** Art  
+ **Dependencies:** none  
+ **Covers:** FR-006
+ 
+ ### Work
+-- [ ] Generar el concepto/arte base de la Luz Mala con difusión (Nano Banana / GPT / similar) y someterlo a **gate de aprobación del usuario** (salidas crudas fuera de `Assets/`).
+-- [ ] Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto a pixel art en Aseprite.
+-- [ ] Crear `Assets/Features/Enemies/LuzMala/Sprites/LuzMala.aseprite` (lienzo `64x64`, pivote central).
+-- [ ] Dibujar orbe (~20–28 px) con núcleo blanco/amarillo y anillos de aura ámbar → violeta.
+-- [ ] Tag `Idle` (6–8f) con flotación vertical + pulso de aura; Quality Gates MCP.
++- [x] Aprobar el concepto de Luz Mala.
++- [x] Adaptar el concepto a un PNG base con `64x64` como referencia y solicitar aprobación humana antes de animarlo.
++- [ ] Crear 6–8 PNG `Idle` con flotación y pulso de aura; documentar orden y duraciones (~150 ms).
++- [ ] Revisar la secuencia a `1x` y solicitar aprobación visual humana.
+ 
+ ### Acceptance Criteria
+-- [ ] La bola de luz se lee como presencia sobrenatural a `1x`, con aura irradiante, sin píxeles semitransparentes.
++- [ ] PNG RGBA con `64x64` como referencia y lienzo ampliable si el aura lo requiere; alpha binario, orbe de ~20–28 px, núcleo blanco/amarillo y aura ámbar → violeta legibles a `1x`.
++- [ ] Secuencia `Idle` con flotación y pulso de aura, orden y duraciones documentados, con aprobación visual.
+ 
+ ### Files
+-- `Assets/Features/Enemies/LuzMala/Sprites/LuzMala.aseprite` — create
++- `scratch/013-luz-mala-lacayos-espectrales/png/luz-mala/` — PNG y previews de trabajo, fuera de `Assets/`.
+ 
+ ### Verification
+-- [ ] `view_sprite` (MCP) muestra el loop `Idle`; `get_color_stats` dentro de la paleta.
++- [ ] Comprobar dimensiones, alpha, paleta, límites y duraciones; revisar el loop y su lectura visual.
+ 
+ ## Task T4: `AtacarCuerpoACuerpoAction.cs`
+ 
+@@ -119,7 +125,7 @@
+ **Covers:** FR-002, NFR-001, NFR-003, FR-007
+ 
+ ### Work
+-- [ ] Crear `Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs` (`Unity.Behavior.Action`).
++- [x] Crear `Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs` (`Unity.Behavior.Action`).
+ - [ ] Fases: telegrafía (pausa + trigger de animación + SFX opcional) → golpe (`OverlapCircleAll`, `HashSet<IDamageable>`, tag autorizado, daño único) → recuperación → cooldown por clave (default `"Melee"`).
+ - [ ] Parámetros configurables: `Self`, `TagObjetivo`, `Dano`, `RadioGolpe`, `OffsetGolpe`, `PausaPrevia`, `DuracionRecuperacion`, `Cooldown`, `ParametroAnimacion`, `SonidoGolpe`.
+ - [ ] Degradar con seguridad si falta `ControladorEnemigo2D` o `Animator`.
+@@ -134,6 +140,8 @@
+ ### Verification
+ - [ ] Compila sin `CS0xxx`; validado en T8.
+ 
++**Progreso:** Acción y validador preparados; 25 casos de ataque, búsqueda y retirada pasan en un simulador .NET con dobles. La compilación y la física reales de Unity siguen pendientes.
++
+ ## Task T5: `AparicionEspectro.cs`
+ 
+ **Discipline:** C#  
+@@ -141,7 +149,7 @@
+ **Covers:** FR-005, FR-007
+ 
+ ### Work
+-- [ ] Crear `Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs`.
++- [x] Crear `Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs`.
+ - [ ] En `OnEnable`, tween de `SpriteRenderer.color.a` de 0 → 1 (duración configurable ~0.4 s) y SFX opcional de aparición.
+ - [ ] Validar referencias nulas (`SpriteRenderer`, `AudioManager`) con degradación segura.
+ 
+@@ -154,16 +162,21 @@
+ ### Verification
+ - [ ] Compila sin `CS0xxx`; validado en T8.
+ 
++**Progreso:** Componente y validador preparados; el fade y su regresión pasan en simulación .NET. No se ejecutaron en Unity.
++
+ ## Task T6: `Espectro.controller` + prefabs + Behavior Graphs
+ 
+ **Discipline:** Scene/Prefab  
+-**Dependencies:** T1, T2, T4, T5  
++**Dependencies:** T4 y T5 para integración funcional; T9 para finalizar el arte visual.
++
+ **Covers:** FR-001, FR-002, FR-003, FR-005, FR-007, FR-008, NFR-001
+ 
+ ### Work
++- [ ] Preparar componentes, grafo y referencias provisionales sin esperar los maestros Aseprite (`D-012`); no tratar los placeholders como arte final.
+ - [ ] Crear `Espectro.controller` con params `EstaCaminando` (Bool), `Atacar` (Trigger), `Grito` (Trigger) y transiciones Idle/Walk/Attack.
++- [ ] Verificar en Unity el pivote `Bottom Center`, PPU canónico y filtros de importación de ambos espectros.
+ - [ ] Crear `EspectroMelee.prefab` (sin `LanzadorProyectiles`) y `EspectroProyectil.prefab` (con `LanzadorProyectiles` + `PuntoSalidaProyectil`), ambos con `ControladorEnemigo2D` + `SaludEnemigo` + `AparicionEspectro` + `BehaviorGraphAgent` + `Rigidbody2D`/`Collider2D`.
+-- [ ] Cablear `EspectroMelee.asset` (Selector: rango→AtacarCuerpoACuerpo / perseguir) y `EspectroProyectil.asset` (Selector: alineado+disponible→Disparar / mantener distancia) en Unity Editor.
++- [ ] Cablear `EspectroMelee.asset` (rango → ataque / perseguir) y `EspectroProyectil.asset` (demasiado cerca + retirada disponible → `ReposicionarDeObjetivoAction`; alineado + en rango + disparo disponible → disparar; si no, buscar y alinear). Reevaluar prioridades y exigir todas las condiciones de cada guarda.
+ - [ ] Configurar `SaludEnemigo` (vida/daño bajos), cooldowns y `tagsPermitidos = ["Player"]` en el lanzador.
+ 
+ ### Acceptance Criteria
+@@ -183,11 +196,13 @@
+ ## Task T7: `LuzMala.prefab` (asset)
+ 
+ **Discipline:** Scene/Prefab  
+-**Dependencies:** T3  
++**Dependencies:** T9 para finalizar el arte visual; la preparación funcional puede adelantarse (`D-012`).
++
+ **Covers:** FR-006
+ 
+ ### Work
+ - [ ] Crear `Assets/Features/Enemies/LuzMala/Prefabs/LuzMala.prefab` con solo `SpriteRenderer` + `Animator` (loop `Idle`).
++- [ ] Verificar en Unity el pivote `Center`, PPU canónico y filtros de importación de Luz Mala.
+ - [ ] Confirmar ausencia de `Collider2D`, `IDamageable`, IA y `LanzadorProyectiles`.
+ 
+ ### Acceptance Criteria
+@@ -206,9 +221,9 @@
+ **Covers:** NFR-002 (y verificación de FR-001…FR-006)
+ 
+ ### Work
+-- [ ] Crear `Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs` (harness editor-only, sin `.asmdef`).
+-- [ ] Crear `Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity` (sin incluir en Build).
+-- [ ] Cubrir: melee (persecución, orientación, golpe único, sin daño por contacto), proyectil (distancia, alineación, disparo, pool, cooldown), fade-in/out y muerte limpia, distinción visual, reuso de la acción en un agente dummy.
++- [x] Crear `Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs` (harness editor-only, sin `.asmdef`).
++- [x] Crear `Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity` (sin incluir en Build).
++- [ ] Cubrir: melee (persecución, orientación, golpe único, sin daño por contacto), proyectil (retirada ante proximidad, distancia, alineación, disparo, pool, cooldown), fade-in/out y muerte limpia, distinción visual, reuso de la acción en un agente dummy.
+ 
+ ### Acceptance Criteria
+ - [ ] Todos los casos reportan PASS sin errores de consola.
+@@ -219,3 +234,60 @@
+ 
+ ### Verification
+ - [ ] PlayMode en `PruebaEspectro.unity`: PASS; re-ejecutar `PruebaProyectiles.unity` (regresión Spec 003) en PASS.
++
++**Progreso:** La escena y un coordinador secuencial están preparados para validar ataque, aparición y nodos de distancia/disparo; todavía no validan los grafos o prefabs y no se ejecutaron en Unity.
++
++## Task T9: Ensamblado Aseprite y gate de validación humana
++
++**Discipline:** Art
++
++**Dependencies:** T1, T2, T3
++
++**Covers:** FR-004, FR-006, NFR-003
++
++### Work
++- [ ] Ensamblar los PNG aprobados en `Espectro.aseprite`, `EspectroProyectil.aseprite` y `LuzMala.aseprite`. Usar un lienzo común suficientemente grande por maestro; si los PNG difieren de tamaño, agregar transparencia y registrar offsets sin reescalar, conservando densidad y anclaje.
++- [ ] Configurar los tags, orden, duraciones y modos de reproducción de §3.6; documentar los pivotes previstos (`Bottom Center` para espectros y `Center` para Luz Mala) para verificar en Unity.
++- [ ] Ejecutar los controles de arte y animación con Aseprite MCP si está disponible, o registrar comprobaciones manuales/equivalentes de colores, píxeles huérfanos, límites, continuidad y cels.
++- [ ] Presentar los tres maestros y sus animaciones para **aprobación humana explícita** antes de finalizar la integración visual de T6 y T7; registrar resultado y correcciones.
++
++### Acceptance Criteria
++- [ ] Los tres maestros y sus tags coinciden con los PNG aprobados y el contrato de §3.6.
++- [ ] Controles técnicos documentados y gate humano aprobado; el gate no sustituye las verificaciones técnicas.
++
++### Files
++- `Assets/Features/Enemies/Espectros/Sprites/Espectro.aseprite` y `EspectroProyectil.aseprite` — create.
++- `Assets/Features/Enemies/LuzMala/Sprites/LuzMala.aseprite` — create.
++- Archivos `.meta` correspondientes — conservar y verificar al integrar en Unity.
++
++### Verification
++- [ ] Revisar cada maestro, sus tags, frames, timings, paleta y límites; inspeccionar las animaciones a `1x`.
++- [ ] Registrar la evidencia de controles técnicos y la aprobación humana antes de finalizar la integración visual de T6 y T7.
++
++**Nota:** `scratch/` está ignorado por Git. Conservar los PNG y manifiestos hasta ensamblar T9; no considerar esos archivos temporales como maestros versionados.
++
++## Task T10: Corregir y validar el fade de `SaludEnemigo`
++
++**Discipline:** C# / Test
++
++**Dependencies:** none
++
++**Covers:** FR-005
++
++### Work
++- [x] Corregir el flash y el fade de muerte para conservar el alpha vigente (`D-014`).
++- [x] Añadir casos de regresión para daño, flash y muerte durante y después de la aparición.
++- [ ] Ejecutar las pruebas en Unity y comprobar la regresión de los enemigos existentes.
++
++### Acceptance Criteria
++- [ ] El alpha no salta a opaco al morir durante la aparición ni se restaura al terminar un flash.
++- [ ] Los enemigos existentes conservan daño, flash, muerte y destrucción sin errores.
++
++### Files
++- `Assets/Features/Enemies/Scripts/SaludEnemigo.cs` — modificar.
++- `Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs` — ampliar pruebas.
++
++### Verification
++- [ ] Ejecutar el validador en `PruebaEspectro.unity` y las regresiones de enemigos en Unity.
++
++**Progreso:** Veinte casos pasan en un simulador .NET con dobles, incluyendo daño y muerte durante el fade. No sustituyen PlayMode ni las regresiones en Unity.
+diff --git a/.ai/steering/art-pipeline.md b/.ai/steering/art-pipeline.md
+index 9b750c40ac96965da45f2d2982220122f463d51e..775ebc5202cb3667809d05eb7bed9f99166cdab2 100644
+--- a/.ai/steering/art-pipeline.md
++++ b/.ai/steering/art-pipeline.md
+@@ -91,9 +91,18 @@ Todo escenario, tileset y prop ambiental de *Juancito de Adrogué* debe seguir *
+ ### Paso 0 (opcional): Concepto por difusión con gate de aprobación
+ Para retratos close-up, ilustraciones de UI y sprites de gameplay, se permite generar el concepto/arte base con difusión (Nano Banana, GPT o similares), conforme a `P-006`:
+ - Generar el concepto y someterlo a **gate de aprobación explícita del usuario/equipo**.
+-- Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto al lenguaje pixel art en Aseprite (Pasos 1–5).
++- Tras la aprobación, adaptar/recortar/cuantizar/limpiar el concepto al lenguaje pixel art; se puede usar el flujo de recuperación de grilla de abajo para producir un PNG de trabajo antes de finalizar en Aseprite (Pasos 1–5).
+ - Mantener las salidas crudas de difusión **fuera de `Assets/`** (no commitearlas); solo se versionan los `.aseprite` limpios.
+ 
++#### Concepto asistido por IA con recuperación de grilla pixel art
++
++Este flujo busca conservar la pose, silueta y colores del concepto aprobado al convertirlo a la resolución de la spec. Es una técnica adaptable, no una conversión automática garantizada:
++
++1. **Analizar el original:** comprobar dimensiones, fondo y tamaño/alineación de los bloques. Si hay una grilla recuperable, muestrear sus celdas; si no, probar segmentación y un método de reducción adecuado. Ajustar los parámetros a cada imagen, sin asumir una grilla fija.
++2. **Crear el PNG de trabajo:** separar el fondo, limitar la paleta y adaptar la figura al lienzo y proporción de la spec. Usar bordes de píxel nítidos, transparencia binaria (`alpha` 0/255) y evitar halos, interpolación con el fondo y dithering no deseado.
++3. **Revisar y aprobar:** comparar el PNG con el concepto original y con la referencia de escala del proyecto a `1x` y con ampliación por vecino más cercano. Revisar silueta, pose, detalles, paleta y píxeles sueltos; corregir las pérdidas visibles y solicitar aprobación explícita antes de animar.
++4. **Finalizar:** mantener PNG, originales y previews de trabajo fuera de `Assets/`; llevar el diseño aprobado a un `.aseprite` maestro, limpiarlo y ejecutar los Quality Gates de la Sección 4 antes de integrarlo en Unity.
++
+ ### Paso 1: Brief & Spec Visual
+ Antes de abrir o crear un archivo `.aseprite`, definir en el `design.md` de la feature (usando la plantilla de la Sección 5):
+ - Cajas de píxeles por parte (cabeza, torso, piernas, arma/accesorio) con 1–2 px de margen.
+diff --git a/Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs b/Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..933f8eed7b2843a6aaee0c4f0e3867dfc0005866
+--- /dev/null
++++ b/Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs
+@@ -0,0 +1,279 @@
++using System;
++using System.Collections.Generic;
++using Unity.Behavior;
++using Unity.Properties;
++using UnityEngine;
++using Action = Unity.Behavior.Action;
++
++[Serializable, GeneratePropertyBag]
++[NodeDescription(
++    name: "Atacar Cuerpo a Cuerpo",
++    description: "Telegrafía, golpe de área único y recuperación con cooldown.",
++    story: "[Self] ataca cuerpo a cuerpo a [TagObjetivo] con daño [Dano]",
++    category: "Action/Enemies",
++    id: "c5fd8b3279bf49fcbf4d9a862c00a132")]
++public partial class AtacarCuerpoACuerpoAction : Action
++{
++    public const string ClaveCooldownPorDefecto = "Melee";
++
++    [SerializeReference] public BlackboardVariable<GameObject> Self;
++    [SerializeReference] public BlackboardVariable<string> TagObjetivo = new BlackboardVariable<string>(BuscadorObjetivoPorTag.TagPorDefecto);
++    [SerializeReference] public BlackboardVariable<float> Dano = new BlackboardVariable<float>(10f);
++    [SerializeReference] public BlackboardVariable<float> RadioGolpe = new BlackboardVariable<float>(0.6f);
++    [SerializeReference] public BlackboardVariable<Vector2> OffsetGolpe = new BlackboardVariable<Vector2>(new Vector2(0.6f, 0f));
++    [SerializeReference] public BlackboardVariable<float> PausaPrevia = new BlackboardVariable<float>(0.30f);
++    [SerializeReference] public BlackboardVariable<float> DuracionRecuperacion = new BlackboardVariable<float>(0.15f);
++    [SerializeReference] public BlackboardVariable<float> Cooldown = new BlackboardVariable<float>(1f);
++    [SerializeReference] public BlackboardVariable<string> ClaveCooldown = new BlackboardVariable<string>(ClaveCooldownPorDefecto);
++    [SerializeReference] public BlackboardVariable<string> ParametroAnimacion = new BlackboardVariable<string>("Atacar");
++    [SerializeReference] public BlackboardVariable<AudioClip> SonidoGolpe;
++
++    private enum Fase { Telegrafia, Recuperacion }
++
++    private readonly HashSet<IDamageable> receptoresDanados = new HashSet<IDamageable>();
++    // El fallback pertenece a esta instancia del nodo; el controlador comparte cooldowns entre nodos.
++    private readonly Dictionary<string, float> cooldownsLocales = new Dictionary<string, float>();
++    private GameObject atacante;
++    private GameObject objetivo;
++    private ControladorEnemigo2D controlador;
++    private SaludEnemigo salud;
++    private SpriteRenderer sprite;
++    private Animator animator;
++    private Animator animatorCache;
++    private RuntimeAnimatorController controllerCache;
++    private string nombreTriggerCache;
++    private int hashTrigger;
++    private bool tieneTrigger;
++    private bool triggerActivado;
++    private bool iniciada;
++    private Fase fase;
++    private float temporizador;
++    private string claveActiva;
++    private string tagActivo;
++
++    protected override Status OnStart()
++    {
++        iniciada = false;
++        triggerActivado = false;
++        receptoresDanados.Clear();
++        atacante = Self != null ? Self.Value : null;
++        if (atacante == null || !atacante.activeInHierarchy)
++            return Status.Failure;
++
++        controlador = atacante.GetComponent<ControladorEnemigo2D>();
++        salud = atacante.GetComponent<SaludEnemigo>();
++        sprite = atacante.GetComponent<SpriteRenderer>();
++        animator = atacante.GetComponent<Animator>();
++        if (!AtacanteValido())
++            return Status.Failure;
++
++        claveActiva = ClaveCooldown != null && !string.IsNullOrWhiteSpace(ClaveCooldown.Value)
++            ? ClaveCooldown.Value.Trim() : ClaveCooldownPorDefecto;
++        if (controlador != null
++            ? controlador.EstaEnCooldown(claveActiva)
++            : cooldownsLocales.TryGetValue(claveActiva, out float fin) && Time.time < fin)
++            return Status.Failure;
++
++        tagActivo = BuscadorObjetivoPorTag.NormalizarTag(TagObjetivo != null ? TagObjetivo.Value : null);
++        if (!SeleccionarObjetivo())
++            return Status.Failure;
++
++        iniciada = true;
++        fase = Fase.Telegrafia;
++        temporizador = 0f;
++        if (controlador != null)
++            controlador.DetenerMovimiento();
++        OrientarHaciaObjetivo();
++        ActivarTrigger();
++        return Status.Running;
++    }
++
++    protected override Status OnUpdate()
++    {
++        if (!iniciada || !AtacanteValido())
++            return Status.Failure;
++
++        temporizador += Time.deltaTime;
++        if (fase == Fase.Telegrafia)
++        {
++            if (!ObjetivoValido())
++                return Status.Failure;
++
++            if (temporizador < NoNegativo(PausaPrevia != null ? PausaPrevia.Value : 0.30f))
++                return Status.Running;
++
++            // No se busca un sustituto: el objetivo original debe seguir activo.
++            if (!AtacanteValido() || !ObjetivoValido())
++                return Status.Failure;
++
++            int direccion = OrientarHaciaObjetivo();
++            AplicarGolpe(direccion);
++            if (!AtacanteValido())
++                return Status.Failure;
++            fase = Fase.Recuperacion;
++            temporizador = 0f;
++            return Status.Running;
++        }
++
++        return temporizador >= NoNegativo(DuracionRecuperacion != null ? DuracionRecuperacion.Value : 0.15f)
++            ? Status.Success : Status.Running;
++    }
++
++    private bool AtacanteValido()
++    {
++        return atacante != null && atacante.activeInHierarchy && Self != null && Self.Value == atacante
++            && (salud == null || !salud.EstaMuerto)
++            && (controlador == null || controlador.EstaActivo);
++    }
++
++    private bool ObjetivoValido()
++    {
++        return objetivo != null && objetivo.activeInHierarchy && atacante != null
++            && !objetivo.transform.IsChildOf(atacante.transform)
++            && BuscadorObjetivoPorTag.CompararTagSeguro(objetivo, tagActivo);
++    }
++
++    private bool SeleccionarObjetivo()
++    {
++        objetivo = BuscadorObjetivoPorTag.BuscarPorTag(tagActivo);
++        if (ObjetivoValido())
++            return true;
++
++        // El primer objeto con el tag puede ser el propio atacante.
++        try
++        {
++            foreach (GameObject candidato in GameObject.FindGameObjectsWithTag(tagActivo))
++            {
++                objetivo = candidato;
++                if (ObjetivoValido())
++                    return true;
++            }
++        }
++        catch (UnityException)
++        {
++            // El buscador ya informa una vez sobre tags no registrados.
++        }
++
++        objetivo = null;
++        return false;
++    }
++
++    private int OrientarHaciaObjetivo()
++    {
++        if (controlador != null)
++        {
++            controlador.MirarHacia(objetivo.transform.position);
++            return controlador.DireccionHorizontal;
++        }
++
++        float deltaX = objetivo.transform.position.x - atacante.transform.position.x;
++        int direccion = Mathf.Abs(deltaX) > 0.01f ? (deltaX > 0f ? 1 : -1)
++            : (sprite != null && sprite.flipX ? -1 : 1);
++        if (sprite != null)
++            sprite.flipX = direccion < 0;
++        return direccion;
++    }
++
++    private void AplicarGolpe(int direccion)
++    {
++        float dano = NoNegativo(Dano != null ? Dano.Value : 10f);
++        float radio = NoNegativo(RadioGolpe != null ? RadioGolpe.Value : 0.6f);
++        if (dano <= 0f || radio <= 0f)
++            return;
++
++        Vector2 offset = OffsetGolpe != null ? OffsetGolpe.Value : new Vector2(0.6f, 0f);
++        float x = float.IsNaN(offset.x) || float.IsInfinity(offset.x) ? 0f : Mathf.Abs(offset.x);
++        float y = float.IsNaN(offset.y) || float.IsInfinity(offset.y) ? 0f : offset.y;
++        Vector2 posicion = controlador != null ? controlador.PosicionActual : (Vector2)atacante.transform.position;
++        Collider2D[] colisiones = Physics2D.OverlapCircleAll(posicion + new Vector2(x * direccion, y), radio);
++        AudioClip clip = SonidoGolpe != null ? SonidoGolpe.Value : null;
++        if (clip != null)
++        {
++            if (controlador != null)
++                controlador.ReproducirSFX(clip);
++            else if (AudioManager.Instance != null)
++                AudioManager.Instance.PlaySFX(clip);
++        }
++
++        foreach (Collider2D col in colisiones)
++        {
++            // Una víctima puede morir por este mismo golpe; las demás siguen recibiéndolo.
++            if (!AtacanteValido())
++                break;
++            if (col == null || !col.isActiveAndEnabled || col.transform.IsChildOf(atacante.transform))
++                continue;
++
++            IDamageable receptor = col.GetComponentInParent<IDamageable>();
++            Component componente = receptor as Component;
++            if (componente == null || !componente.gameObject.activeInHierarchy
++                || componente.transform.IsChildOf(atacante.transform)
++                || !BuscadorObjetivoPorTag.CompararTagSeguro(componente.gameObject, tagActivo))
++                continue;
++
++            if (receptoresDanados.Add(receptor))
++                receptor.RecibirDano(dano);
++        }
++    }
++
++    private void ActivarTrigger()
++    {
++        string nombre = ParametroAnimacion != null ? ParametroAnimacion.Value : "Atacar";
++        RuntimeAnimatorController controller = animator != null ? animator.runtimeAnimatorController : null;
++        if (animatorCache != animator || controllerCache != controller || nombreTriggerCache != nombre)
++        {
++            animatorCache = animator;
++            controllerCache = controller;
++            nombreTriggerCache = nombre;
++            tieneTrigger = false;
++            if (animator != null && controller != null && !string.IsNullOrWhiteSpace(nombre))
++            {
++                hashTrigger = Animator.StringToHash(nombre);
++                foreach (AnimatorControllerParameter parametro in animator.parameters)
++                {
++                    if (parametro.nameHash == hashTrigger && parametro.type == AnimatorControllerParameterType.Trigger)
++                    {
++                        tieneTrigger = true;
++                        break;
++                    }
++                }
++            }
++        }
++
++        if (animator != null && animator.isActiveAndEnabled && controller != null && tieneTrigger)
++        {
++            animator.SetTrigger(hashTrigger);
++            triggerActivado = true;
++        }
++    }
++
++    protected override void OnEnd()
++    {
++        if (triggerActivado && animator != null && animator.isActiveAndEnabled
++            && animator.runtimeAnimatorController == controllerCache && tieneTrigger)
++            animator.ResetTrigger(hashTrigger);
++
++        if (iniciada)
++        {
++            float duracion = NoNegativo(Cooldown != null ? Cooldown.Value : 1f);
++            if (controlador != null)
++                controlador.IniciarCooldown(claveActiva, duracion);
++            else if (atacante != null)
++                cooldownsLocales[claveActiva] = Time.time + duracion;
++        }
++
++        iniciada = false;
++        triggerActivado = false;
++        receptoresDanados.Clear();
++        objetivo = null;
++        atacante = null;
++        controlador = null;
++        salud = null;
++        sprite = null;
++        animator = null;
++    }
++
++    private static float NoNegativo(float valor)
++    {
++        return float.IsNaN(valor) || float.IsInfinity(valor) ? 0f : Mathf.Max(0f, valor);
++    }
++}
+diff --git a/Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs.meta b/Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9f523983c049e46b5d2106e027d851e1ec12e7b
+--- /dev/null
++++ b/Assets/Features/Enemies/Behavior/Actions/AtacarCuerpoACuerpoAction.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 968b389e95334b9bab9dd684f074db31
+diff --git a/Assets/Features/Enemies/Behavior/Tests.meta b/Assets/Features/Enemies/Behavior/Tests.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..b264a53db0640b308f4685d3220929de2238fbed
+--- /dev/null
++++ b/Assets/Features/Enemies/Behavior/Tests.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: f43720cdd1f94f03b32223fdc502eb76
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Behavior/Tests/PlayMode.meta b/Assets/Features/Enemies/Behavior/Tests/PlayMode.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..a72f70b9e423ed9ebf538e4ca38353885bffef6a
+--- /dev/null
++++ b/Assets/Features/Enemies/Behavior/Tests/PlayMode.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: ab6d98cf3dc545ad9dc04f77fa22c720
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Behavior/Tests/PlayMode/ValidadorAtaqueMeleePlayMode.cs b/Assets/Features/Enemies/Behavior/Tests/PlayMode/ValidadorAtaqueMeleePlayMode.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..10272b9af9fd3037dab8620b291fd717c1970891
+--- /dev/null
++++ b/Assets/Features/Enemies/Behavior/Tests/PlayMode/ValidadorAtaqueMeleePlayMode.cs
+@@ -0,0 +1,456 @@
++#if UNITY_EDITOR
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Reflection;
++using Unity.Behavior;
++using UnityEditor;
++using UnityEngine;
++using Node = Unity.Behavior.Node;
++
++// Ejecutar desde Tools > Validar ataque melee durante Play Mode; no requiere escena de prueba.
++public class ValidadorAtaqueMeleePlayMode : MonoBehaviour
++{
++    private readonly List<GameObject> creados = new List<GameObject>();
++    private readonly List<GameObject> pausados = new List<GameObject>();
++    private readonly List<string> resultados = new List<string>();
++    private int pasados;
++
++    [MenuItem("Tools/Validar ataque melee")]
++    private static void IniciarDesdeMenu()
++    {
++        if (!Application.isPlaying)
++        {
++            Debug.LogWarning("[Melee] Entrar en Play Mode antes de ejecutar el validador.");
++            return;
++        }
++
++        new GameObject("ValidadorAtaqueMeleePlayMode").AddComponent<ValidadorAtaqueMeleePlayMode>();
++    }
++
++    private IEnumerator Start()
++    {
++        PausarObjetosPreexistentes();
++        yield return null;
++        yield return ValidarCaso("Telegrafía, daño único, tags y exclusión", ValidarGolpe);
++        yield return ValidarCaso("Orientación del controlador y objetivo móvil", ValidarOrientacion);
++        yield return ValidarCaso("Fallback sin controlador ni Animator y cooldown por clave", ValidarFallback);
++        yield return ValidarCaso("Objetivo destruido o desactivado", ValidarObjetivoInvalidado);
++        yield return ValidarCaso("Golpe múltiple y recuperación tras desactivar objetivo", ValidarGolpeMultiple);
++        yield return ValidarCaso("Muerte del atacante durante el golpe", ValidarMuerteDuranteGolpe);
++        yield return ValidarCaso("Muerte del atacante durante recuperación", ValidarMuerteDuranteRecuperacion);
++        yield return ValidarCaso("Muerte del atacante con y sin controlador", ValidarMuerte);
++        yield return ValidarCaso("Interrupción y parámetros inválidos", ValidarInterrupcion);
++        RestaurarObjetos();
++        Debug.Log($"[Melee] RESULTADO FINAL: {pasados}/{resultados.Count} casos PASS");
++        foreach (string resultado in resultados)
++            Debug.Log("[Melee] " + resultado);
++        Destroy(gameObject);
++    }
++
++    private IEnumerator ValidarCaso(string nombre, Func<IEnumerator> prueba)
++    {
++        bool paso = false;
++        IEnumerator rutina = prueba();
++        while (true)
++        {
++            bool siguiente;
++            try
++            {
++                siguiente = rutina.MoveNext();
++            }
++            catch (Exception ex)
++            {
++                Debug.LogException(ex, this);
++                break;
++            }
++
++            if (!siguiente)
++                break;
++            if (rutina.Current is bool resultado)
++                paso = resultado;
++            else
++                yield return rutina.Current;
++        }
++
++        (rutina as IDisposable)?.Dispose();
++        LimpiarFixtures();
++        if (paso)
++            pasados++;
++        resultados.Add((paso ? "PASS - " : "FAIL - ") + nombre);
++        if (!paso)
++            Debug.LogError("[Melee] FAIL - " + nombre, this);
++        yield return null;
++    }
++
++    private IEnumerator ValidarGolpe()
++    {
++        GameObject jugador = CrearReceptor("Jugador", "Player", new Vector2(0.6f, 0f), true);
++        ReceptorMelee receptor = jugador.GetComponent<ReceptorMelee>();
++        GameObject enemigo = CrearAtacante(true);
++        ReceptorMelee propio = enemigo.AddComponent<ReceptorMelee>();
++        enemigo.AddComponent<CircleCollider2D>().isTrigger = true;
++        GameObject invalido = CrearReceptor("TagIncorrecto", "Untagged", new Vector2(0.8f, 0f), true);
++        ReceptorMelee receptorInvalido = invalido.GetComponent<ReceptorMelee>();
++        // El tag del collider no autoriza al receptor padre.
++        invalido.transform.GetChild(0).gameObject.tag = "Player";
++        invalido.transform.GetChild(0).gameObject.SetActive(false);
++        var accion = CrearAccion(enemigo);
++        bool defecto = Mathf.Approximately(accion.PausaPrevia.Value, 0.30f);
++        accion.ClaveCooldown.Value = "MeleePrueba";
++        Physics2D.SyncTransforms();
++        Node.Status estado = Inicio(accion);
++        bool comenzo = estado == Node.Status.Running;
++        enemigo.tag = "Player";
++        GameObject hijo = CrearReceptor("Propio", "Player", new Vector2(0.6f, 0f), false);
++        hijo.transform.SetParent(enemigo.transform, true);
++        ReceptorMelee receptorHijo = hijo.GetComponent<ReceptorMelee>();
++        invalido.transform.GetChild(0).gameObject.SetActive(true);
++        Physics2D.SyncTransforms();
++        bool sinDanoAlInicio = receptor.Golpes == 0 && Actualizar(accion) == Node.Status.Running && receptor.Golpes == 0;
++        float inicio = Time.time;
++        bool sinDanoDuranteTelegrafia = true;
++        while (Time.time - inicio < 0.20f && estado == Node.Status.Running)
++        {
++            yield return new WaitForFixedUpdate();
++            estado = Actualizar(accion);
++            if (Time.time - inicio < 0.20f && receptor.Golpes != 0)
++                sinDanoDuranteTelegrafia = false;
++        }
++        while (Time.time - inicio < 0.4f && receptor.Golpes == 0 && estado == Node.Status.Running)
++        {
++            yield return new WaitForFixedUpdate();
++            estado = Actualizar(accion);
++        }
++        bool golpeUnico = receptor.Golpes == 1 && Mathf.Approximately(receptor.Dano, 10f);
++        bool exclusiones = propio.Golpes == 0 && receptorHijo.Golpes == 0 && receptorInvalido.Golpes == 0;
++        float espera = Time.time;
++        while (estado == Node.Status.Running && Time.time - espera < 1f)
++        {
++            yield return new WaitForFixedUpdate();
++            estado = Actualizar(accion);
++        }
++        Fin(accion);
++        ControladorEnemigo2D controlador = enemigo.GetComponent<ControladorEnemigo2D>();
++        bool cooldown = controlador.EstaEnCooldown("MeleePrueba") && !controlador.EstaEnCooldown("Otra")
++            && Inicio(accion) == Node.Status.Failure;
++        Fin(accion);
++        yield return defecto && comenzo && sinDanoAlInicio && sinDanoDuranteTelegrafia && golpeUnico && exclusiones
++            && estado == Node.Status.Success && receptor.Golpes == 1 && cooldown;
++    }
++
++    private IEnumerator ValidarOrientacion()
++    {
++        GameObject jugador = CrearReceptor("JugadorMovil", "Player", new Vector2(-0.6f, 0f), false);
++        GameObject enemigo = CrearAtacante(true);
++        ControladorEnemigo2D controlador = enemigo.GetComponent<ControladorEnemigo2D>();
++        SpriteRenderer sprite = enemigo.GetComponent<SpriteRenderer>();
++        typeof(ControladorEnemigo2D).GetField("spriteMiraDerechaPorDefecto", BindingFlags.Instance | BindingFlags.NonPublic)
++            .SetValue(controlador, false);
++        var accion = CrearAccion(enemigo);
++        accion.PausaPrevia.Value = 0f;
++        Physics2D.SyncTransforms();
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        bool izquierda = controlador.DireccionHorizontal == -1 && !sprite.flipX;
++        jugador.transform.position = new Vector2(10000.6f, 10000f);
++        GameObject senuelo = CrearReceptor("SenueloIzquierdo", "Player", new Vector2(-0.6f, 0f), false);
++        Physics2D.SyncTransforms();
++        Node.Status estado = Actualizar(accion);
++        bool derecha = controlador.DireccionHorizontal == 1 && sprite.flipX;
++        bool areaCorrecta = jugador.GetComponent<ReceptorMelee>().Golpes == 1
++            && senuelo.GetComponent<ReceptorMelee>().Golpes == 0;
++        Fin(accion);
++        yield return inicio && izquierda && derecha && areaCorrecta && estado == Node.Status.Running;
++    }
++
++    private IEnumerator ValidarFallback()
++    {
++        GameObject jugador = CrearReceptor("JugadorIzquierda", "Player", new Vector2(-0.6f, 0f), false);
++        GameObject enemigo = CrearAtacante(false);
++        var accion = CrearAccion(enemigo);
++        accion.PausaPrevia.Value = 0f;
++        accion.ClaveCooldown.Value = "Primera";
++        Physics2D.SyncTransforms();
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        Actualizar(accion);
++        bool golpe = jugador.GetComponent<ReceptorMelee>().Golpes == 1 && enemigo.GetComponent<SpriteRenderer>().flipX;
++        Fin(accion);
++        bool bloqueado = Inicio(accion) == Node.Status.Failure;
++        Fin(accion);
++        accion.ClaveCooldown.Value = "Segunda";
++        bool otraClave = Inicio(accion) == Node.Status.Running;
++        Fin(accion);
++        accion.ClaveCooldown.Value = "Primera";
++        bool conservaClave = Inicio(accion) == Node.Status.Failure;
++        Fin(accion);
++        yield return new WaitForSeconds(1.05f);
++        bool vencio = Inicio(accion) == Node.Status.Running;
++        Fin(accion);
++        yield return inicio && golpe && bloqueado && otraClave && conservaClave && vencio
++            && enemigo.GetComponent<Animator>() == null;
++    }
++
++    private IEnumerator ValidarObjetivoInvalidado()
++    {
++        GameObject jugador = CrearReceptor("ObjetivoOriginal", "Player", new Vector2(0.6f, 0f), false);
++        GameObject enemigo = CrearAtacante(false);
++        var accion = CrearAccion(enemigo);
++        accion.Cooldown.Value = 0f;
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        GameObject reemplazo = CrearReceptor("Reemplazo", "Player", new Vector2(0.6f, 0f), false);
++        Destroy(jugador);
++        yield return null;
++        Physics2D.SyncTransforms();
++        bool destruido = Actualizar(accion) == Node.Status.Failure && reemplazo.GetComponent<ReceptorMelee>().Golpes == 0;
++        Fin(accion);
++        bool segundoInicio = Inicio(accion) == Node.Status.Running;
++        reemplazo.SetActive(false);
++        GameObject otro = CrearReceptor("OtroReemplazo", "Player", new Vector2(0.6f, 0f), false);
++        Physics2D.SyncTransforms();
++        bool desactivado = Actualizar(accion) == Node.Status.Failure && otro.GetComponent<ReceptorMelee>().Golpes == 0;
++        Fin(accion);
++        bool tercerInicio = Inicio(accion) == Node.Status.Running;
++        otro.SetActive(false);
++        bool nuevoObjetivoDesactivado = Actualizar(accion) == Node.Status.Failure
++            && otro.GetComponent<ReceptorMelee>().Golpes == 0;
++        Fin(accion);
++        yield return inicio && destruido && segundoInicio && desactivado && tercerInicio && nuevoObjetivoDesactivado;
++    }
++
++    private IEnumerator ValidarGolpeMultiple()
++    {
++        GameObject primeroCreado = CrearReceptor("ReceptorA", "Player", new Vector2(0.5f, 0f), true);
++        GameObject enemigo = CrearAtacante(false);
++        var accion = CrearAccion(enemigo);
++        accion.PausaPrevia.Value = 0f;
++        accion.DuracionRecuperacion.Value = 0f;
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        GameObject segundoCreado = CrearReceptor("ReceptorB", "Player", new Vector2(0.7f, 0f), true);
++        ReceptorMelee receptorA = primeroCreado.GetComponent<ReceptorMelee>();
++        ReceptorMelee receptorB = segundoCreado.GetComponent<ReceptorMelee>();
++        ReceptorMelee primerImpacto = null;
++        FieldInfo campoObjetivo = typeof(AtacarCuerpoACuerpoAction).GetField("objetivo", BindingFlags.Instance | BindingFlags.NonPublic);
++
++        // Fija como objetivo el primer receptor que Physics2D entregue, sea A o B.
++        // Así la prueba no depende del orden de colliders de la plataforma.
++        System.Action<ReceptorMelee> desactivarPrimero = receptor =>
++        {
++            if (primerImpacto != null)
++                return;
++            primerImpacto = receptor;
++            campoObjetivo.SetValue(accion, receptor.gameObject);
++            receptor.gameObject.SetActive(false);
++        };
++        receptorA.AlRecibir = desactivarPrimero;
++        receptorB.AlRecibir = desactivarPrimero;
++        Physics2D.SyncTransforms();
++        Node.Status golpe = Actualizar(accion);
++        bool ambosUnaVez = receptorA.Golpes == 1 && receptorB.Golpes == 1
++            && Mathf.Approximately(receptorA.Dano, 10f) && Mathf.Approximately(receptorB.Dano, 10f);
++        bool objetivoDesactivado = primerImpacto != null && !primerImpacto.gameObject.activeInHierarchy;
++        Node.Status recuperacion = Actualizar(accion);
++        bool sinDanoResidual = receptorA.Golpes == 1 && receptorB.Golpes == 1;
++        Fin(accion);
++        yield return inicio && golpe == Node.Status.Running && ambosUnaVez && objetivoDesactivado
++            && recuperacion == Node.Status.Success && sinDanoResidual;
++    }
++
++    private IEnumerator ValidarMuerteDuranteGolpe()
++    {
++        GameObject objetivo = CrearReceptor("ReceptorMuerteA", "Player", new Vector2(0.5f, 0f), false);
++        GameObject segundo = CrearReceptor("ReceptorMuerteB", "Player", new Vector2(0.7f, 0f), false);
++        GameObject enemigo = CrearAtacante(false);
++        SaludEnemigo salud = enemigo.AddComponent<SaludEnemigo>();
++        salud.tiempoDesvanecimiento = 1f;
++        yield return null; // SaludEnemigo.Start inicializa vida y SpriteRenderer.
++
++        ReceptorMelee receptorA = objetivo.GetComponent<ReceptorMelee>();
++        ReceptorMelee receptorB = segundo.GetComponent<ReceptorMelee>();
++        receptorA.AlRecibir = receptor => salud.RecibirDano(1000f);
++        receptorB.AlRecibir = receptor => salud.RecibirDano(1000f);
++        var accion = CrearAccion(enemigo);
++        accion.PausaPrevia.Value = 0f;
++        Physics2D.SyncTransforms();
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        Node.Status golpe = Actualizar(accion);
++        bool soloUnGolpe = receptorA.Golpes + receptorB.Golpes == 1;
++        Node.Status posterior = Actualizar(accion);
++        bool sinDanoPosterior = receptorA.Golpes + receptorB.Golpes == 1;
++        Fin(accion);
++        yield return inicio && salud.EstaMuerto && golpe == Node.Status.Failure
++            && posterior == Node.Status.Failure && soloUnGolpe && sinDanoPosterior;
++    }
++
++    private IEnumerator ValidarMuerteDuranteRecuperacion()
++    {
++        GameObject objetivo = CrearReceptor("ReceptorRecuperacion", "Player", new Vector2(0.6f, 0f), false);
++        GameObject enemigo = CrearAtacante(false);
++        SaludEnemigo salud = enemigo.AddComponent<SaludEnemigo>();
++        salud.tiempoDesvanecimiento = 1f;
++        yield return null;
++
++        var accion = CrearAccion(enemigo);
++        accion.PausaPrevia.Value = 0f;
++        Physics2D.SyncTransforms();
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        Node.Status golpe = Actualizar(accion);
++        ReceptorMelee receptor = objetivo.GetComponent<ReceptorMelee>();
++        salud.RecibirDano(1000f);
++        Node.Status recuperacion = Actualizar(accion);
++        bool sinDanoPosterior = receptor.Golpes == 1;
++        Fin(accion);
++        yield return inicio && golpe == Node.Status.Running && salud.EstaMuerto
++            && recuperacion == Node.Status.Failure && sinDanoPosterior;
++    }
++
++    private IEnumerator ValidarMuerte()
++    {
++        GameObject jugador = CrearReceptor("JugadorMuerte", "Player", new Vector2(0.6f, 0f), false);
++        GameObject conControlador = CrearAtacante(true);
++        GameObject sinControlador = CrearAtacante(false);
++        SaludEnemigo saludA = conControlador.AddComponent<SaludEnemigo>();
++        SaludEnemigo saludB = sinControlador.AddComponent<SaludEnemigo>();
++        saludA.tiempoDesvanecimiento = saludB.tiempoDesvanecimiento = 1f;
++        ControladorEnemigo2D controlador = conControlador.GetComponent<ControladorEnemigo2D>();
++        controlador.ResolverReferencias();
++        conControlador.SetActive(false);
++        conControlador.SetActive(true);
++        yield return null; // SaludEnemigo.Start inicializa vida y SpriteRenderer.
++        var accionA = CrearAccion(conControlador);
++        var accionB = CrearAccion(sinControlador);
++        bool inicios = Inicio(accionA) == Node.Status.Running && Inicio(accionB) == Node.Status.Running;
++        saludA.RecibirDano(1000f);
++        saludB.RecibirDano(1000f);
++        bool canceladas = Actualizar(accionA) == Node.Status.Failure && Actualizar(accionB) == Node.Status.Failure;
++        Fin(accionA);
++        Fin(accionB);
++        yield return inicios && saludA.EstaMuerto && saludB.EstaMuerto && canceladas
++            && jugador.GetComponent<ReceptorMelee>().Golpes == 0;
++    }
++
++    private IEnumerator ValidarInterrupcion()
++    {
++        GameObject jugador = CrearReceptor("JugadorInterrupcion", "Player", new Vector2(0.6f, 0f), false);
++        GameObject enemigo = CrearAtacante(false);
++        enemigo.AddComponent<Animator>(); // Un Animator sin controller también debe ser seguro.
++        var accion = CrearAccion(enemigo);
++        accion.Cooldown.Value = 0f;
++        bool inicio = Inicio(accion) == Node.Status.Running;
++        Fin(accion);
++        bool cancelada = Actualizar(accion) == Node.Status.Failure && jugador.GetComponent<ReceptorMelee>().Golpes == 0;
++        accion.PausaPrevia.Value = -1f;
++        accion.RadioGolpe.Value = -1f;
++        bool reinicio = Inicio(accion) == Node.Status.Running;
++        Actualizar(accion);
++        bool rangoLimitado = jugador.GetComponent<ReceptorMelee>().Golpes == 0;
++        Fin(accion);
++        accion.Self.Value = null;
++        bool faltaSelf = Inicio(accion) == Node.Status.Failure;
++        Fin(accion);
++        yield return inicio && cancelada && reinicio && rangoLimitado && faltaSelf;
++    }
++
++    private GameObject CrearAtacante(bool conControlador)
++    {
++        GameObject go = Crear("Atacante");
++        go.transform.position = new Vector2(10000f, 10000f);
++        go.AddComponent<SpriteRenderer>();
++        if (conControlador)
++            go.AddComponent<ControladorEnemigo2D>();
++        return go;
++    }
++
++    private GameObject CrearReceptor(string nombre, string tag, Vector2 posicionRelativa, bool multiples)
++    {
++        GameObject go = Crear(nombre);
++        go.tag = tag;
++        go.transform.position = new Vector2(10000f, 10000f) + posicionRelativa;
++        go.AddComponent<ReceptorMelee>();
++        go.AddComponent<CircleCollider2D>().isTrigger = true;
++        if (multiples)
++        {
++            GameObject hijo = Crear(nombre + "ColliderHijo");
++            hijo.transform.SetParent(go.transform, false);
++            hijo.AddComponent<BoxCollider2D>().isTrigger = true;
++        }
++        return go;
++    }
++
++    private GameObject Crear(string nombre)
++    {
++        GameObject go = new GameObject(nombre);
++        creados.Add(go);
++        return go;
++    }
++
++    private static AtacarCuerpoACuerpoAction CrearAccion(GameObject atacante)
++    {
++        return new AtacarCuerpoACuerpoAction
++        {
++            Self = new BlackboardVariable<GameObject>(atacante)
++        };
++    }
++
++    private static Node.Status Inicio(Node nodo) => InvocarEstado(nodo, "OnStart");
++    private static Node.Status Actualizar(Node nodo) => InvocarEstado(nodo, "OnUpdate");
++    private static Node.Status InvocarEstado(Node nodo, string nombre)
++    {
++        return (Node.Status)nodo.GetType().GetMethod(nombre, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(nodo, null);
++    }
++
++    private static void Fin(Node nodo)
++    {
++        nodo.GetType().GetMethod("OnEnd", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(nodo, null);
++    }
++
++    private void PausarObjetosPreexistentes()
++    {
++        foreach (string tag in new[] { "Player", "Enemigo" })
++        {
++            foreach (GameObject go in GameObject.FindGameObjectsWithTag(tag))
++            {
++                if (go != null && go.activeSelf && !transform.IsChildOf(go.transform))
++                {
++                    pausados.Add(go);
++                    go.SetActive(false);
++                }
++            }
++        }
++    }
++
++    private void LimpiarFixtures()
++    {
++        foreach (GameObject go in creados)
++            if (go != null)
++                Destroy(go);
++        creados.Clear();
++    }
++
++    private void RestaurarObjetos()
++    {
++        LimpiarFixtures();
++        foreach (GameObject go in pausados)
++            if (go != null)
++                go.SetActive(true);
++        pausados.Clear();
++    }
++
++    private void OnDestroy()
++    {
++        RestaurarObjetos();
++    }
++
++    private class ReceptorMelee : MonoBehaviour, IDamageable
++    {
++        public int Golpes { get; private set; }
++        public float Dano { get; private set; }
++        public System.Action<ReceptorMelee> AlRecibir;
++        public void RecibirDano(float cantidad)
++        {
++            Golpes++;
++            Dano += cantidad;
++            AlRecibir?.Invoke(this);
++        }
++    }
++}
++#endif
+diff --git a/Assets/Features/Enemies/Behavior/Tests/PlayMode/ValidadorAtaqueMeleePlayMode.cs.meta b/Assets/Features/Enemies/Behavior/Tests/PlayMode/ValidadorAtaqueMeleePlayMode.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..18be34c92e58ba9fd7ac4bd6b5efd74e5cac2999
+--- /dev/null
++++ b/Assets/Features/Enemies/Behavior/Tests/PlayMode/ValidadorAtaqueMeleePlayMode.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: 52c6544bfaf84639a90f10cc1416a269
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros.meta b/Assets/Features/Enemies/Espectros.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..11758a32a3f67151eb021c10dc7e2e5ef620c508
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 1ec5077c61464450b61cf75be64790e5
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Scripts.meta b/Assets/Features/Enemies/Espectros/Scripts.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..afbdde019c4fee8194aafcc59fde6dd6553f291f
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Scripts.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 611eb0317d984381b016e062d3e2fb7c
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs b/Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0896bf424bc34cab00b0d2a03cb2e3e88c7bf325
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs
+@@ -0,0 +1,92 @@
++using System.Collections;
++using UnityEngine;
++
++[DisallowMultipleComponent]
++public class AparicionEspectro : MonoBehaviour
++{
++    [Header("Aparición")]
++    [SerializeField] private SpriteRenderer spriteRenderer;
++    [SerializeField, Min(0f)] private float duracion = 0.4f;
++    [SerializeField] private AudioClip sonidoAparicion;
++
++    private SpriteRenderer rendererRegistrado;
++    private float alphaObjetivo;
++    private float alphaActual;
++    private bool protegerAlpha;
++    private Coroutine rutina;
++
++    private void OnEnable()
++    {
++        if (spriteRenderer == null)
++        {
++            spriteRenderer = GetComponent<SpriteRenderer>();
++        }
++
++        if (spriteRenderer != null)
++        {
++            // Conservar el alpha original incluso si la activación anterior se canceló.
++            if (rendererRegistrado != spriteRenderer)
++            {
++                rendererRegistrado = spriteRenderer;
++                alphaObjetivo = spriteRenderer.color.a;
++            }
++
++            alphaActual = duracion <= 0f ? alphaObjetivo : 0f;
++            protegerAlpha = true;
++            AplicarAlpha();
++            Coroutine iniciada = StartCoroutine(Aparecer());
++            // Con duración cero puede haber terminado antes de devolver la referencia.
++            if (protegerAlpha) rutina = iniciada;
++        }
++
++        if (sonidoAparicion != null && AudioManager.Instance != null)
++        {
++            AudioManager.Instance.PlaySFX(sonidoAparicion);
++        }
++    }
++
++    private IEnumerator Aparecer()
++    {
++        float tiempo = 0f;
++        while (tiempo < duracion && spriteRenderer != null)
++        {
++            yield return null;
++            tiempo += Time.deltaTime;
++            alphaActual = Mathf.Lerp(0f, alphaObjetivo, tiempo / duracion);
++        }
++
++        alphaActual = alphaObjetivo;
++        AplicarAlpha();
++        protegerAlpha = false;
++        rutina = null;
++    }
++
++    private void LateUpdate()
++    {
++        // Solo sustituir alpha; el RGB, incluido el flash, pertenece a su dueño.
++        if (protegerAlpha)
++        {
++            AplicarAlpha();
++        }
++    }
++
++    private void AplicarAlpha()
++    {
++        if (spriteRenderer == null) return;
++        Color color = spriteRenderer.color;
++        color.a = alphaActual;
++        spriteRenderer.color = color;
++    }
++
++    private void OnDisable()
++    {
++        if (rutina != null)
++        {
++            StopCoroutine(rutina);
++            rutina = null;
++        }
++
++        protegerAlpha = false;
++        // No restaurar alpha: SaludEnemigo desactiva este componente al morir.
++    }
++}
+diff --git a/Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs.meta b/Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..653bdfd3427c97844be6c0537948988215549d3d
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Scripts/AparicionEspectro.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: e60cea08f6384116a18ddc7b4e96d355
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests.meta b/Assets/Features/Enemies/Espectros/Tests.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..366f59eb60d79bab576caceecd2e1623546566c7
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 17233c642a0446058c1696743df37747
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode.meta b/Assets/Features/Enemies/Espectros/Tests/PlayMode.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccedd6b93838aeb9199cf5220bad32050c345b3d
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 032440e4440b43b19eb589abb35b3efb
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1161c04475dc3cf1e9807985596607dff37540ed
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs
+@@ -0,0 +1,471 @@
++#if UNITY_EDITOR
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Reflection;
++using UnityEditor;
++using UnityEngine;
++using Object = UnityEngine.Object;
++
++// En Play Mode: Herramientas > Validar aparición de espectro.
++// No necesita escena de prueba, sprite, clip ni NUnit.
++public class ValidadorAparicionEspectroPlayMode : MonoBehaviour
++{
++    private readonly List<Object> creados = new List<Object>();
++    private int ejecutados;
++    private int pasados;
++    private int erroresCaso;
++
++    [MenuItem("Herramientas/Validar aparición de espectro")]
++    private static void Iniciar()
++    {
++        if (!EditorApplication.isPlaying)
++        {
++            Debug.LogWarning("[AparicionEspectro] Entrar en Play Mode antes de ejecutar el validador.");
++            return;
++        }
++
++        new GameObject("ValidadorAparicionEspectroPlayMode")
++            .AddComponent<ValidadorAparicionEspectroPlayMode>();
++    }
++
++    private IEnumerator Start()
++    {
++        yield return Caso("Fade, RGB, referencias y actividad", FadeYReferencias);
++        yield return Caso("Cancelación y reactivación", CancelacionYReactivacion);
++        yield return Caso("Duración cero", DuracionCero);
++        yield return Caso("Renderer automático y duración predeterminada", RendererAutomatico);
++        yield return Caso("Sin SpriteRenderer ni clip", SinRenderer);
++        if (AudioManager.Instance == null)
++        {
++            yield return Caso("Clip sin AudioManager", ClipSinAudioManager);
++        }
++        else
++        {
++            Debug.Log("[AparicionEspectro] SKIP clip sin AudioManager: ya existe uno en la escena.");
++        }
++        yield return Caso("Flash de SaludEnemigo durante aparición", FlashDuranteFade);
++        yield return Caso("Flash termina antes que la aparición", FlashTerminaDuranteFade);
++        yield return Caso("Desactivación por muerte", MuerteDuranteFade);
++        yield return Caso("Enemigo normal con alpha 1", () => EnemigoNormal(1f));
++        yield return Caso("Enemigo normal con alpha personalizado", () => EnemigoNormal(0.45f));
++        yield return Caso("Daño y muerte sin SpriteRenderer", SaludSinRenderer);
++        yield return Caso("Muerte instantánea con y sin SpriteRenderer", MuerteInstantanea);
++
++        Debug.Log($"[AparicionEspectro] RESULTADO: {pasados}/{ejecutados} casos PASS.");
++        Destroy(gameObject);
++    }
++
++    private IEnumerator Caso(string nombre, Func<IEnumerator> prueba)
++    {
++        bool paso = false;
++        IEnumerator iterador = null;
++        erroresCaso = 0;
++        Application.logMessageReceived += RegistrarError;
++        try
++        {
++            iterador = prueba();
++        }
++        catch (Exception excepcion)
++        {
++            Debug.LogException(excepcion, this);
++        }
++
++        while (iterador != null)
++        {
++            bool siguiente;
++            try
++            {
++                siguiente = iterador.MoveNext();
++            }
++            catch (Exception excepcion)
++            {
++                Debug.LogException(excepcion, this);
++                break;
++            }
++
++            if (!siguiente) break;
++            if (iterador.Current is bool resultado)
++            {
++                paso = resultado;
++            }
++            else
++            {
++                yield return iterador.Current;
++            }
++        }
++
++        Application.logMessageReceived -= RegistrarError;
++        LimpiarObjetos();
++        ejecutados++;
++        if (paso && erroresCaso == 0)
++        {
++            pasados++;
++            Debug.Log($"[AparicionEspectro] PASS {nombre}");
++        }
++        else
++        {
++            Debug.LogError($"[AparicionEspectro] FAIL {nombre}", this);
++        }
++        yield return null;
++    }
++
++    private void RegistrarError(string mensaje, string traza, LogType tipo)
++    {
++        if (tipo == LogType.Error || tipo == LogType.Exception || tipo == LogType.Assert)
++        {
++            erroresCaso++;
++        }
++    }
++
++    private void OnDisable()
++    {
++        Application.logMessageReceived -= RegistrarError;
++        LimpiarObjetos();
++    }
++
++    private void LimpiarObjetos()
++    {
++        foreach (Object creado in creados)
++        {
++            if (creado != null) Destroy(creado);
++        }
++        creados.Clear();
++    }
++
++    private IEnumerator FadeYReferencias()
++    {
++        GameObject go = CrearObjeto("Fade");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        Color inicial = new Color(0.2f, 0.4f, 0.6f, 0.7f);
++        sprite.color = inicial;
++        BoxCollider2D collider = go.AddComponent<BoxCollider2D>();
++        AudioSource otroBehaviour = go.AddComponent<AudioSource>();
++        otroBehaviour.playOnAwake = false;
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Configurar(aparicion, sprite, 1.2f);
++
++        go.SetActive(true);
++        bool inicio = Cerca(sprite.color.a, 0f) && IgualRGB(sprite.color, inicial);
++        yield return new WaitForSeconds(0.45f);
++        yield return new WaitForEndOfFrame();
++        float medio = sprite.color.a;
++        bool intermedio = medio > 0f && medio < inicial.a && IgualRGB(sprite.color, inicial);
++
++        // El helper debe respetar cambios RGB ajenos mientras controla alpha.
++        Color nuevo = new Color(0.7f, 0.3f, 0.1f, medio);
++        sprite.color = nuevo;
++        yield return new WaitForSeconds(1.1f);
++        yield return new WaitForEndOfFrame();
++        bool final = Cerca(sprite.color.a, inicial.a) && IgualRGB(sprite.color, nuevo);
++        bool referencias = Campo(aparicion, "spriteRenderer").GetValue(aparicion) == sprite
++            && go.activeSelf && sprite.enabled && collider.enabled && otroBehaviour.enabled;
++        yield return inicio && intermedio && final && referencias;
++    }
++
++    private IEnumerator CancelacionYReactivacion()
++    {
++        GameObject go = CrearObjeto("Reactivacion");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        Color inicial = new Color(0.3f, 0.5f, 0.8f, 0.8f);
++        sprite.color = inicial;
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Configurar(aparicion, sprite, 1.2f);
++        go.SetActive(true);
++
++        yield return new WaitForSeconds(0.3f);
++        yield return new WaitForEndOfFrame();
++        float antes = sprite.color.a;
++        aparicion.enabled = false;
++        bool sinRestaurar = Cerca(sprite.color.a, antes);
++        yield return new WaitForSeconds(0.2f);
++        bool detenido = Cerca(sprite.color.a, antes);
++
++        aparicion.enabled = true;
++        bool reinicio = Cerca(sprite.color.a, 0f);
++        yield return new WaitForSeconds(0.25f);
++        yield return new WaitForEndOfFrame();
++        float segundo = sprite.color.a;
++        bool unaRutina = segundo > 0f && segundo < 0.45f;
++        // La rutina cancelada ya habría terminado aquí; la nueva todavía no.
++        yield return new WaitForSeconds(0.5f);
++        yield return new WaitForEndOfFrame();
++        float tercero = sprite.color.a;
++        bool sinFinalPrematuro = tercero > segundo && tercero < inicial.a - 0.05f;
++        go.SetActive(false);
++        bool sinRestaurarAlDesactivarObjeto = Cerca(sprite.color.a, tercero);
++        go.SetActive(true);
++        bool reinicioObjeto = Cerca(sprite.color.a, 0f);
++        yield return new WaitForSeconds(1.45f);
++        yield return new WaitForEndOfFrame();
++        bool final = Cerca(sprite.color.a, inicial.a) && IgualRGB(sprite.color, inicial);
++        yield return antes > 0f && sinRestaurar && detenido && reinicio && unaRutina && sinFinalPrematuro
++            && sinRestaurarAlDesactivarObjeto && reinicioObjeto && final;
++    }
++
++    private IEnumerator DuracionCero()
++    {
++        GameObject go = CrearObjeto("DuracionCero");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        sprite.color = new Color(0.2f, 0.3f, 0.4f, 0.6f);
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Configurar(aparicion, sprite, 0f);
++        go.SetActive(true);
++        bool inmediato = Cerca(sprite.color.a, 0.6f);
++        yield return null;
++        yield return inmediato && Cerca(sprite.color.a, 0.6f);
++    }
++
++    private IEnumerator RendererAutomatico()
++    {
++        GameObject go = CrearObjeto("RendererAutomatico");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        sprite.color = new Color(0.4f, 0.5f, 0.6f, 0.9f);
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        bool duracionPredeterminada = Cerca((float)Campo(aparicion, "duracion").GetValue(aparicion), 0.4f);
++        go.SetActive(true);
++        bool encontrado = Campo(aparicion, "spriteRenderer").GetValue(aparicion) == sprite
++            && Cerca(sprite.color.a, 0f);
++        yield return new WaitForSeconds(0.6f);
++        yield return new WaitForEndOfFrame();
++        yield return duracionPredeterminada && encontrado && Cerca(sprite.color.a, 0.9f);
++    }
++
++    private IEnumerator SinRenderer()
++    {
++        GameObject go = CrearObjeto("SinRenderer");
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        go.SetActive(true);
++        yield return null;
++        bool activo = aparicion.enabled && go.activeSelf && go.GetComponent<SpriteRenderer>() == null;
++        go.SetActive(false);
++        go.SetActive(true);
++        yield return null;
++        yield return activo && aparicion.enabled;
++    }
++
++    private IEnumerator ClipSinAudioManager()
++    {
++        GameObject go = CrearObjeto("SinAudioManager");
++        AudioClip clip = AudioClip.Create("ClipTemporal", 128, 1, 44100, false);
++        creados.Add(clip);
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Campo(aparicion, "sonidoAparicion").SetValue(aparicion, clip);
++        go.SetActive(true);
++        yield return null;
++        yield return AudioManager.Instance == null && aparicion.enabled;
++    }
++
++    private IEnumerator FlashDuranteFade()
++    {
++        GameObject go = CrearObjeto("Flash");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        Color inicial = new Color(0.2f, 0.4f, 0.6f, 0.8f);
++        sprite.color = inicial;
++        SaludEnemigo salud = go.AddComponent<SaludEnemigo>();
++        salud.duracionTambaleo = 1.1f;
++        salud.fuerzaTambaleo = 0f;
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Configurar(aparicion, sprite, 1.2f);
++        go.SetActive(true);
++
++        yield return new WaitForSeconds(0.65f);
++        yield return new WaitForEndOfFrame();
++        float alphaAntes = sprite.color.a;
++        salud.RecibirDano(1f);
++        bool flashSinRevelar = IgualRGB(sprite.color, Color.red) && Cerca(sprite.color.a, alphaAntes)
++            && alphaAntes > 0f && alphaAntes < inicial.a && Cerca(salud.vidaActual, salud.vidaMaxima - 1f);
++
++        // La aparición termina antes del flash y deja libre el alpha.
++        yield return new WaitForSeconds(0.7f);
++        yield return new WaitForEndOfFrame();
++        bool flashTrasAparicion = Cerca(sprite.color.a, inicial.a) && IgualRGB(sprite.color, Color.red);
++        Color modificado = sprite.color;
++        modificado.a = 0.35f;
++        sprite.color = modificado;
++        yield return new WaitForSeconds(0.55f);
++        yield return new WaitForEndOfFrame();
++        bool sinAlphaObsoleto = Cerca(sprite.color.a, 0.35f) && IgualRGB(sprite.color, inicial);
++        yield return flashSinRevelar && flashTrasAparicion && sinAlphaObsoleto
++            && aparicion.enabled && !salud.EstaMuerto;
++    }
++
++    private IEnumerator FlashTerminaDuranteFade()
++    {
++        GameObject go = CrearObjeto("FlashTerminaDuranteFade");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        Color inicial = new Color(0.2f, 0.4f, 0.6f, 0.8f);
++        sprite.color = inicial;
++        SaludEnemigo salud = go.AddComponent<SaludEnemigo>();
++        salud.duracionTambaleo = 0.2f;
++        salud.fuerzaTambaleo = 0f;
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Configurar(aparicion, sprite, 1.5f);
++        go.SetActive(true);
++        yield return new WaitForSeconds(0.35f);
++        yield return new WaitForEndOfFrame();
++        float alphaAntes = sprite.color.a;
++        salud.RecibirDano(1f);
++        bool conservado = Cerca(sprite.color.a, alphaAntes) && IgualRGB(sprite.color, Color.red);
++        yield return new WaitForSeconds(0.35f);
++        yield return new WaitForEndOfFrame();
++        float alphaDespues = sprite.color.a;
++        bool continuaFade = alphaDespues > alphaAntes && alphaDespues < inicial.a
++            && IgualRGB(sprite.color, inicial);
++        yield return new WaitForSeconds(1f);
++        yield return new WaitForEndOfFrame();
++        yield return conservado && continuaFade && Cerca(sprite.color.a, inicial.a)
++            && IgualRGB(sprite.color, inicial);
++    }
++
++    private IEnumerator MuerteDuranteFade()
++    {
++        GameObject go = CrearObjeto("Muerte");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        Color inicial = new Color(0.2f, 0.4f, 0.6f, 0.8f);
++        sprite.color = inicial;
++        Vector3 posicionInicial = new Vector3(2f, 3f, 0f);
++        go.transform.localPosition = posicionInicial;
++        BoxCollider2D collider = go.AddComponent<BoxCollider2D>();
++        Rigidbody2D cuerpo = go.AddComponent<Rigidbody2D>();
++        cuerpo.gravityScale = 0f;
++        AudioSource otroBehaviour = go.AddComponent<AudioSource>();
++        otroBehaviour.playOnAwake = false;
++        SaludEnemigo salud = go.AddComponent<SaludEnemigo>();
++        salud.duracionTambaleo = 0.3f;
++        salud.fuerzaTambaleo = 0.1f;
++        salud.tiempoDesvanecimiento = 1.8f;
++        AparicionEspectro aparicion = go.AddComponent<AparicionEspectro>();
++        Configurar(aparicion, sprite, 1.2f);
++        int muertes = 0;
++        salud.AlMorir += _ => muertes++;
++        go.SetActive(true);
++
++        yield return new WaitForSeconds(0.4f); // Start ya inicializó salud.
++        yield return new WaitForEndOfFrame();
++        salud.RecibirDano(1f);
++        yield return new WaitForSeconds(0.1f);
++        yield return new WaitForEndOfFrame();
++        float alphaAntes = sprite.color.a;
++        salud.RecibirDano(salud.vidaMaxima + 1f);
++        float alphaMuerte = sprite.color.a; // Ambas corrutinas ya avanzaron hasta su primer yield.
++        salud.RecibirDano(1f);
++        bool desactivado = salud.EstaMuerto && !aparicion.enabled && !collider.enabled
++            && !cuerpo.simulated && !otroBehaviour.enabled && muertes == 1 && Cerca(salud.vidaActual, 0f);
++        bool sinSaltoInicial = alphaAntes > 0f && alphaAntes < inicial.a && alphaMuerte <= alphaAntes;
++        bool monotono = true;
++        float previo = alphaMuerte;
++        float fin = Time.time + 0.6f;
++        while (Time.time < fin)
++        {
++            yield return null;
++            yield return new WaitForEndOfFrame();
++            if (sprite.color.a > previo + 0.001f) monotono = false;
++            previo = sprite.color.a;
++        }
++        bool flashTerminado = IgualRGB(sprite.color, inicial)
++            && Vector3.Distance(go.transform.localPosition, posicionInicial) < 0.001f;
++        yield return desactivado && sinSaltoInicial && monotono && previo < alphaMuerte && flashTerminado;
++    }
++
++    private IEnumerator EnemigoNormal(float alpha)
++    {
++        GameObject go = CrearObjeto("EnemigoNormal");
++        SpriteRenderer sprite = go.AddComponent<SpriteRenderer>();
++        Color inicial = new Color(0.25f, 0.5f, 0.75f, alpha);
++        sprite.color = inicial;
++        SaludEnemigo salud = go.AddComponent<SaludEnemigo>();
++        salud.duracionTambaleo = 0.15f;
++        salud.fuerzaTambaleo = 0f;
++        salud.tiempoDesvanecimiento = 0.6f;
++        go.SetActive(true);
++        yield return null;
++        salud.RecibirDano(7f);
++        bool dano = Cerca(salud.vidaActual, salud.vidaMaxima - 7f)
++            && IgualRGB(sprite.color, Color.red) && Cerca(sprite.color.a, alpha);
++        yield return new WaitForSeconds(0.25f);
++        yield return new WaitForEndOfFrame();
++        bool restaurado = IgualRGB(sprite.color, inicial) && Cerca(sprite.color.a, alpha);
++        salud.RecibirDano(salud.vidaMaxima);
++        float alphaMuerte = sprite.color.a;
++        bool muerte = salud.EstaMuerto && Cerca(salud.vidaActual, 0f) && alphaMuerte <= alpha;
++        yield return new WaitForSeconds(0.3f);
++        yield return new WaitForEndOfFrame();
++        bool fade = sprite != null && sprite.color.a < alphaMuerte && IgualRGB(sprite.color, inicial);
++        yield return new WaitForSeconds(0.5f);
++        yield return null;
++        yield return dano && restaurado && muerte && fade && go == null;
++    }
++
++    private IEnumerator SaludSinRenderer()
++    {
++        GameObject go = CrearObjeto("SaludSinRenderer");
++        SaludEnemigo salud = go.AddComponent<SaludEnemigo>();
++        salud.duracionTambaleo = 0.15f;
++        salud.fuerzaTambaleo = 0f;
++        salud.tiempoDesvanecimiento = 0.4f;
++        go.SetActive(true);
++        yield return null;
++        salud.RecibirDano(5f);
++        bool dano = Cerca(salud.vidaActual, salud.vidaMaxima - 5f);
++        yield return new WaitForSeconds(0.2f);
++        salud.RecibirDano(salud.vidaMaxima);
++        bool muerte = salud.EstaMuerto && Cerca(salud.vidaActual, 0f);
++        yield return new WaitForSeconds(0.2f);
++        bool espera = go != null;
++        yield return new WaitForSeconds(0.35f);
++        yield return null;
++        yield return dano && muerte && espera && go == null;
++    }
++
++    private IEnumerator MuerteInstantanea()
++    {
++        GameObject conRenderer = CrearObjeto("MuerteInstantaneaConRenderer");
++        conRenderer.AddComponent<SpriteRenderer>();
++        SaludEnemigo saludConRenderer = conRenderer.AddComponent<SaludEnemigo>();
++        saludConRenderer.tiempoDesvanecimiento = 0f;
++        conRenderer.SetActive(true);
++        GameObject sinRenderer = CrearObjeto("MuerteInstantaneaSinRenderer");
++        SaludEnemigo saludSinRenderer = sinRenderer.AddComponent<SaludEnemigo>();
++        saludSinRenderer.tiempoDesvanecimiento = 0f;
++        sinRenderer.SetActive(true);
++        yield return null;
++        saludConRenderer.RecibirDano(saludConRenderer.vidaMaxima);
++        saludSinRenderer.RecibirDano(saludSinRenderer.vidaMaxima);
++        bool muertos = saludConRenderer.EstaMuerto && saludSinRenderer.EstaMuerto;
++        yield return null;
++        yield return muertos && conRenderer == null && sinRenderer == null;
++    }
++
++    private GameObject CrearObjeto(string nombre)
++    {
++        GameObject go = new GameObject("PruebaAparicion_" + nombre);
++        go.SetActive(false);
++        creados.Add(go);
++        return go;
++    }
++
++    private static void Configurar(AparicionEspectro aparicion, SpriteRenderer sprite, float duracion)
++    {
++        Campo(aparicion, "spriteRenderer").SetValue(aparicion, sprite);
++        Campo(aparicion, "duracion").SetValue(aparicion, duracion);
++    }
++
++    private static FieldInfo Campo(object instancia, string nombre)
++    {
++        FieldInfo campo = instancia.GetType().GetField(nombre, BindingFlags.Instance | BindingFlags.NonPublic);
++        if (campo == null) throw new MissingFieldException(instancia.GetType().Name, nombre);
++        return campo;
++    }
++
++    private static bool Cerca(float a, float b)
++    {
++        return Mathf.Abs(a - b) < 0.01f;
++    }
++
++    private static bool IgualRGB(Color a, Color b)
++    {
++        return Cerca(a.r, b.r) && Cerca(a.g, b.g) && Cerca(a.b, b.b);
++    }
++}
++#endif
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs.meta b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..15316cebe641b83fd0b25dc7717b8936004bb452
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorAparicionEspectroPlayMode.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: ec9b9426913e44638ef71f9e9134f06c
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorDistanciaEspectroPlayMode.cs b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorDistanciaEspectroPlayMode.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..02a0ec033e7f9f0ddf168cc71a0397804e8aae24
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorDistanciaEspectroPlayMode.cs
+@@ -0,0 +1,527 @@
++#if UNITY_EDITOR
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Reflection;
++using Unity.Behavior;
++using UnityEditor;
++using UnityEngine;
++using Node = Unity.Behavior.Node;
++
++// Prueba nodos aislados, NO el grafo, su selector, prioridades ni guardas.
++// Ejecutar en Play Mode: Herramientas > Validar distancia de espectro.
++public class ValidadorDistanciaEspectroPlayMode : MonoBehaviour
++{
++    private const string RutaProyectil = "Assets/Features/Projectiles/Prefabs/ProyectilPlaceholder.prefab";
++    private static readonly Vector2 Origen = new Vector2(1000f, 1000f);
++    private static ValidadorDistanciaEspectroPlayMode instancia;
++    private readonly List<GameObject> fixtures = new List<GameObject>();
++    private readonly List<GameObject> pausados = new List<GameObject>();
++    private readonly List<LanzadorProyectiles> lanzadores = new List<LanzadorProyectiles>();
++    private readonly List<Node> nodosActivos = new List<Node>();
++    private int ejecutados;
++    private int pasados;
++    private int errores;
++    private bool escuchando;
++
++    [MenuItem("Herramientas/Validar distancia de espectro")]
++    private static void Iniciar()
++    {
++        if (!Application.isPlaying)
++        {
++            Debug.LogWarning("[DistanciaEspectro] Entrar en Play Mode antes de ejecutar.");
++            return;
++        }
++        new GameObject("ValidadorDistanciaEspectroPlayMode").AddComponent<ValidadorDistanciaEspectroPlayMode>();
++    }
++
++    private IEnumerator Start()
++    {
++        if (instancia != null && instancia != this)
++        {
++            Debug.LogError("[DistanciaEspectro] Ya hay una validación de distancia en curso.");
++            Destroy(gameObject);
++            yield break;
++        }
++        instancia = this;
++        Debug.Log("[DistanciaEspectro] Solo nodos aislados: NO valida grafo, selector, prioridades ni guardas.");
++        if (Time.timeScale <= 0f)
++        {
++            Debug.LogError("[DistanciaEspectro] FAIL: la escala de tiempo debe ser positiva.");
++            Destroy(gameObject);
++            yield break;
++        }
++
++        // Capturar ambas listas antes de desactivar padres con hijos etiquetados.
++        bool errorAislamiento = false;
++        try
++        {
++            foreach (string tag in new[] { "Player", "Enemigo" })
++            {
++                foreach (GameObject go in GameObject.FindGameObjectsWithTag(tag))
++                    if (go != null && go.activeSelf && !pausados.Contains(go))
++                        pausados.Add(go);
++            }
++            foreach (GameObject go in pausados)
++                if (go != null) go.SetActive(false);
++        }
++        catch (Exception ex)
++        {
++            Debug.LogException(ex, this);
++            errorAislamiento = true;
++        }
++        if (errorAislamiento)
++        {
++            Restaurar();
++            Destroy(gameObject);
++            yield break;
++        }
++        yield return null;
++
++        yield return Caso("Rango preferido, alineación y orientación", RangoYOrientacion);
++        yield return Caso("Retirada hasta distancia segura sin Animator", DistanciaSegura);
++        yield return Caso("Obstáculo y cooldown de retirada", ObstaculoYCooldown);
++        yield return Caso("Objetivo destruido y reemplazo", ObjetivoDestruido);
++        yield return Caso("Muerte durante acciones", Muerte);
++        yield return Caso("Nodos independientes sin controlador", NodoIndependiente);
++        yield return Caso("Disparo, tags, orientación, pool y cooldown", Disparo);
++
++        Restaurar();
++        Debug.Log($"[DistanciaEspectro] RESULTADO DE NODOS: {pasados}/{ejecutados} casos PASS; no demuestra integración del grafo.");
++        Destroy(gameObject);
++    }
++
++    private IEnumerator Caso(string nombre, Func<IEnumerator> prueba)
++    {
++        bool paso = false;
++        errores = 0;
++        escuchando = true;
++        Application.logMessageReceived += RegistrarError;
++        IEnumerator rutina = null;
++        try { rutina = prueba(); }
++        catch (Exception ex) { Debug.LogException(ex, this); }
++        while (rutina != null)
++        {
++            bool siguiente;
++            try { siguiente = rutina.MoveNext(); }
++            catch (Exception ex) { Debug.LogException(ex, this); break; }
++            if (!siguiente) break;
++            if (rutina.Current is bool resultado) paso = resultado;
++            else yield return rutina.Current;
++        }
++        try { (rutina as IDisposable)?.Dispose(); }
++        catch (Exception ex) { Debug.LogException(ex, this); }
++        try { LimpiarFixtures(); }
++        catch (Exception ex) { Debug.LogException(ex, this); }
++        DejarDeEscuchar();
++        ejecutados++;
++        if (paso && errores == 0)
++        {
++            pasados++;
++            Debug.Log("[DistanciaEspectro] PASS - " + nombre);
++        }
++        else Debug.LogError("[DistanciaEspectro] FAIL - " + nombre, this);
++        yield return null; // Destroy diferido antes de la siguiente búsqueda por tag.
++    }
++
++    private IEnumerator RangoYOrientacion()
++    {
++        GameObject jugador = Crear("Jugador", new Vector2(-3f, 0.8f), "Player");
++        GameObject enemigo = CrearEnemigo(true, 0);
++        var accion = new BuscarYPosicionarObjetivoAction
++        {
++            Self = new BlackboardVariable<GameObject>(enemigo),
++            RangoDeseado = new BlackboardVariable<float>(4f),
++            ToleranciaRango = new BlackboardVariable<float>(0.2f),
++            ToleranciaVertical = new BlackboardVariable<float>(0.1f),
++            Velocidad = new BlackboardVariable<float>(5f)
++        };
++        Exigir(Inicio(accion) == Node.Status.Running, "búsqueda debe iniciar");
++        float x = enemigo.transform.position.x;
++        float limite = Time.realtimeSinceStartup + 4f;
++        Node.Status estado = Node.Status.Running;
++        while (estado == Node.Status.Running && Time.realtimeSinceStartup < limite)
++        {
++            yield return new WaitForFixedUpdate();
++            estado = Actualizar(accion);
++            Exigir(Mathf.Abs(enemigo.transform.position.x - x) < 0.02f, "no debe acercarse en X");
++        }
++        Fin(accion);
++        Exigir(estado == Node.Status.Success, "debe alcanzar alineación y rango");
++        Exigir(Mathf.Abs(jugador.transform.position.y - enemigo.transform.position.y) <= 0.12f, "alineación vertical");
++        Exigir(enemigo.GetComponent<ControladorEnemigo2D>().DireccionHorizontal == -1, "debe mirar a la izquierda");
++        yield return true;
++    }
++
++    private IEnumerator DistanciaSegura()
++    {
++        GameObject jugador = Crear("Jugador", new Vector2(-4f, 0f), "Player");
++        GameObject enemigo = CrearEnemigo(true, 0);
++        // Se simula la entrada en proximidad; la selección por guarda corresponde al grafo.
++        jugador.transform.position = Origen + new Vector2(-1f, 0f);
++        Physics2D.SyncTransforms();
++        var accion = CrearRetirada(enemigo, 3f, 0f);
++        Exigir(Inicio(accion) == Node.Status.Running, "retirada debe iniciar");
++        float inicial = Vector2.Distance(enemigo.transform.position, jugador.transform.position);
++        float limite = Time.realtimeSinceStartup + 4f;
++        Node.Status estado = Node.Status.Running;
++        while (estado == Node.Status.Running && Time.realtimeSinceStartup < limite)
++        {
++            yield return new WaitForFixedUpdate();
++            estado = Actualizar(accion);
++        }
++        Fin(accion);
++        float distancia = Vector2.Distance(enemigo.transform.position, jugador.transform.position);
++        Exigir(estado == Node.Status.Success && distancia >= 3f && distancia > inicial + 1f,
++            "debe aumentar distancia hasta el umbral, no solo agotar duración");
++        Exigir(enemigo.GetComponent<Animator>() == null, "fixture sin Animator");
++        yield return true;
++    }
++
++    private IEnumerator ObstaculoYCooldown()
++    {
++        Crear("Jugador", new Vector2(-1f, 0f), "Player");
++        GameObject enemigo = CrearEnemigo(true, 1 << 0);
++        GameObject muro = Crear("Muro", new Vector2(1.6f, 0f), "Untagged");
++        muro.AddComponent<BoxCollider2D>().size = new Vector2(0.3f, 3f);
++        Physics2D.SyncTransforms();
++        var accion = CrearRetirada(enemigo, 6f, 0.8f);
++        Exigir(Inicio(accion) == Node.Status.Running, "retirada con muro debe iniciar");
++        float limite = Time.realtimeSinceStartup + 4f;
++        Node.Status estado = Node.Status.Running;
++        while (estado == Node.Status.Running && Time.realtimeSinceStartup < limite)
++        {
++            yield return new WaitForFixedUpdate();
++            estado = Actualizar(accion);
++        }
++        ControladorEnemigo2D controlador = enemigo.GetComponent<ControladorEnemigo2D>();
++        Exigir(estado == Node.Status.Success && enemigo.transform.position.x > Origen.x + 0.2f,
++            "debe retroceder antes de parar");
++        Exigir(enemigo.transform.position.x < muro.transform.position.x - 0.3f
++            && controlador.HayObstaculoEn(Vector2.right, 0.2f), "debe frenar por el muro");
++        Fin(accion);
++        Exigir(controlador.EstaEnCooldown(ReposicionarDeObjetivoAction.ClaveCooldownPorDefecto), "cooldown activo");
++        Exigir(Inicio(accion) == Node.Status.Failure, "cooldown debe rechazar reinicio");
++        yield return new WaitForSeconds(0.9f);
++        Exigir(Inicio(accion) == Node.Status.Running, "retirada disponible tras cooldown");
++        Fin(accion);
++        yield return true;
++    }
++
++    private IEnumerator ObjetivoDestruido()
++    {
++        GameObject jugador = Crear("Jugador", new Vector2(-1f, 0f), "Player");
++        GameObject enemigo = CrearEnemigo(true, 0);
++        var buscar = new BuscarYPosicionarObjetivoAction { Self = new BlackboardVariable<GameObject>(enemigo) };
++        var retirada = CrearRetirada(enemigo, 3f, 0f);
++        var disparo = CrearDisparo(enemigo, 5f, 0f);
++        // Un lanzador activo basta para iniciar la pausa; aquí no se dispara.
++        lanzadores.Add(enemigo.AddComponent<LanzadorProyectiles>());
++        Exigir(Inicio(buscar) == Node.Status.Running && Inicio(retirada) == Node.Status.Running
++            && Inicio(disparo) == Node.Status.Running, "las tres acciones deben iniciar");
++        Destroy(jugador);
++        yield return null;
++        Exigir(Actualizar(buscar) == Node.Status.Failure && Actualizar(retirada) == Node.Status.Failure
++            && Actualizar(disparo) == Node.Status.Failure, "sin objetivo deben fallar sin excepciones");
++        Fin(buscar);
++        Fin(retirada);
++        Fin(disparo);
++        Crear("Reemplazo", new Vector2(1f, 0f), "Player");
++        Exigir(Inicio(buscar) == Node.Status.Running && Actualizar(buscar) == Node.Status.Success,
++            "debe poder resolver un objetivo de reemplazo");
++        Exigir(enemigo.GetComponent<ControladorEnemigo2D>().DireccionHorizontal == 1, "orientación al reemplazo");
++        Fin(buscar);
++        yield return true;
++    }
++
++    private IEnumerator Muerte()
++    {
++        Crear("Jugador", new Vector2(-1f, 0f), "Player");
++        GameObject enemigo = CrearEnemigo(false, 0);
++        SaludEnemigo salud = enemigo.AddComponent<SaludEnemigo>();
++        salud.fuerzaTambaleo = 0f;
++        salud.tiempoDesvanecimiento = 5f;
++        ControladorEnemigo2D controlador = enemigo.AddComponent<ControladorEnemigo2D>();
++        lanzadores.Add(enemigo.AddComponent<LanzadorProyectiles>());
++        controlador.ResolverReferencias();
++        yield return null; // SaludEnemigo.Start inicializa vida.
++        var buscar = new BuscarYPosicionarObjetivoAction { Self = new BlackboardVariable<GameObject>(enemigo) };
++        var retirada = CrearRetirada(enemigo, 3f, 0f);
++        var disparo = CrearDisparo(enemigo, 5f, 0f);
++        Exigir(Inicio(buscar) == Node.Status.Running && Inicio(retirada) == Node.Status.Running
++            && Inicio(disparo) == Node.Status.Running, "acciones deben iniciar antes de morir");
++        salud.RecibirDano(salud.vidaMaxima + 1f);
++        Vector3 posicion = enemigo.transform.position;
++        Exigir(salud.EstaMuerto && !controlador.EstaActivo, "muerte debe desactivar controlador");
++        Exigir(Actualizar(buscar) == Node.Status.Failure && Actualizar(retirada) == Node.Status.Failure
++            && Actualizar(disparo) == Node.Status.Failure, "acciones deben fallar tras muerte");
++        Fin(buscar);
++        Fin(retirada);
++        Fin(disparo);
++        Exigir(enemigo.transform.position == posicion, "sin movimiento posterior");
++        yield return true;
++    }
++
++    private IEnumerator NodoIndependiente()
++    {
++        GameObject jugador = Crear("Jugador", new Vector2(-1f, 0f), "Player");
++        GameObject enemigo = CrearEnemigo(false, 0);
++        var accion = CrearRetirada(enemigo, 2f, 0.3f);
++        Exigir(Inicio(accion) == Node.Status.Running, "retirada independiente inicia");
++        float inicial = Vector2.Distance(enemigo.transform.position, jugador.transform.position);
++        float limite = Time.realtimeSinceStartup + 4f;
++        Node.Status estado = Node.Status.Running;
++        while (estado == Node.Status.Running && Time.realtimeSinceStartup < limite)
++        {
++            yield return null;
++            estado = Actualizar(accion);
++        }
++        Fin(accion);
++        Exigir(estado == Node.Status.Success && Vector2.Distance(enemigo.transform.position, jugador.transform.position) >= 2f
++            && Vector2.Distance(enemigo.transform.position, jugador.transform.position) > inicial, "fallback debe alejarse");
++        Exigir(Inicio(accion) == Node.Status.Failure, "cooldown local bloquea");
++        yield return new WaitForSeconds(0.4f);
++        Exigir(Inicio(accion) == Node.Status.Running, "cooldown local expira");
++        Fin(accion);
++        Exigir(enemigo.GetComponent<ControladorEnemigo2D>() == null && enemigo.GetComponent<Animator>() == null,
++            "fixture independiente");
++        yield return true;
++    }
++
++    private IEnumerator Disparo()
++    {
++        Proyectil prefab = AssetDatabase.LoadAssetAtPath<Proyectil>(RutaProyectil);
++        // Si el prefab existente no está disponible, se informa FAIL: no se fabrica un recurso ni un PASS.
++        Exigir(prefab != null, "falta prefab existente " + RutaProyectil);
++        GameObject enemigo = CrearEnemigo(true, 0);
++        Receptor emisor = enemigo.AddComponent<Receptor>();
++        BoxCollider2D colEmisor = enemigo.GetComponent<BoxCollider2D>();
++        GameObject jugador = CrearReceptor("Jugador", new Vector2(-4f, 0f), "Player");
++        GameObject invalido = CrearReceptor("TagNoPermitido", new Vector2(-2f, 0f), "Untagged");
++        ControladorEnemigo2D controlador = enemigo.GetComponent<ControladorEnemigo2D>();
++        LanzadorProyectiles lanzador = enemigo.AddComponent<LanzadorProyectiles>();
++        lanzadores.Add(lanzador);
++        Campo(lanzador, "prefabProyectil").SetValue(lanzador, prefab);
++        Campo(lanzador, "puntoSalida").SetValue(lanzador, controlador.PuntoSalidaProyectil);
++        Campo(lanzador, "velocidad").SetValue(lanzador, 10f);
++        Campo(lanzador, "dano").SetValue(lanzador, 12f);
++        Campo(lanzador, "duracion").SetValue(lanzador, 2f);
++        Campo(lanzador, "tagsPermitidos").SetValue(lanzador, new List<string> { "Player" });
++        Campo(lanzador, "capasEntorno").SetValue(lanzador, (LayerMask)0);
++        controlador.ResolverReferencias();
++        Physics2D.SyncTransforms();
++        var accion = CrearDisparo(enemigo, 0f, 0.8f);
++        Exigir(Inicio(accion) == Node.Status.Success, "primer disparo debe lanzarse");
++        Fin(accion);
++        Proyectil primero = UnicoProyectilActivo(lanzador);
++        Exigir(primero != null && primero.GetComponent<Rigidbody2D>().linearVelocity.x < -9f
++            && Mathf.Abs(primero.GetComponent<Rigidbody2D>().linearVelocity.y) < 0.01f
++            && controlador.PuntoSalidaProyectil.localPosition.x < 0f, "disparo horizontal a izquierda");
++        // El emisor se vuelve Player solo para comprobar exclusión aun con tag autorizado.
++        enemigo.tag = "Player";
++        Metodo(primero, "OnTriggerEnter2D").Invoke(primero, new object[] { colEmisor });
++        enemigo.tag = "Untagged";
++        Exigir(emisor.Golpes == 0 && primero.gameObject.activeSelf, "el proyectil debe excluir al emisor");
++        Exigir(controlador.EstaEnCooldown(DispararProyectilAction.ClaveCooldownPorDefecto)
++            && Inicio(accion) == Node.Status.Failure, "cooldown bloquea disparo");
++        float limite = Time.realtimeSinceStartup + 4f;
++        while (jugador.GetComponent<Receptor>().Golpes == 0 && Time.realtimeSinceStartup < limite)
++            yield return new WaitForFixedUpdate();
++        Exigir(jugador.GetComponent<Receptor>().Golpes == 1 && Mathf.Approximately(jugador.GetComponent<Receptor>().Dano, 12f)
++            && invalido.GetComponent<Receptor>().Golpes == 0 && !primero.gameObject.activeSelf,
++            "impacto permitido único, tag no permitido ignorado y devolución al pool");
++        yield return new WaitForSeconds(0.9f);
++        jugador.transform.position = Origen + new Vector2(4f, 0f);
++        Physics2D.SyncTransforms();
++        Exigir(Inicio(accion) == Node.Status.Success, "disparo disponible tras cooldown");
++        Fin(accion);
++        Proyectil segundo = UnicoProyectilActivo(lanzador);
++        Exigir(segundo == primero && segundo.GetComponent<Rigidbody2D>().linearVelocity.x > 9f
++            && Mathf.Abs(segundo.GetComponent<Rigidbody2D>().linearVelocity.y) < 0.01f
++            && controlador.PuntoSalidaProyectil.localPosition.x > 0f, "pool reutilizado y orientación derecha");
++        limite = Time.realtimeSinceStartup + 4f;
++        while (jugador.GetComponent<Receptor>().Golpes < 2 && Time.realtimeSinceStartup < limite)
++            yield return new WaitForFixedUpdate();
++        Exigir(jugador.GetComponent<Receptor>().Golpes == 2 && Mathf.Approximately(jugador.GetComponent<Receptor>().Dano, 24f)
++            && !segundo.gameObject.activeSelf, "segundo impacto y devolución");
++        yield return true;
++    }
++
++    private GameObject Crear(string nombre, Vector2 posicion, string tag)
++    {
++        GameObject go = new GameObject("PruebaDistancia_" + nombre);
++        fixtures.Add(go);
++        go.transform.position = Origen + posicion;
++        go.tag = tag;
++        return go;
++    }
++
++    private GameObject CrearEnemigo(bool conControlador, int mascara)
++    {
++        GameObject go = Crear("Enemigo", Vector2.zero, "Untagged");
++        go.layer = 8;
++        go.AddComponent<SpriteRenderer>();
++        Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
++        rb.bodyType = RigidbodyType2D.Kinematic;
++        rb.gravityScale = 0f;
++        go.AddComponent<BoxCollider2D>().size = new Vector2(0.8f, 0.8f);
++        GameObject salida = Crear("Salida", Vector2.zero, "Untagged");
++        salida.transform.SetParent(go.transform, false);
++        salida.transform.localPosition = new Vector3(0.6f, 0f, 0f);
++        if (conControlador)
++        {
++            ControladorEnemigo2D controlador = go.AddComponent<ControladorEnemigo2D>();
++            controlador.CapasObstaculos = mascara;
++            controlador.ConfigurarPuntoSalida(salida.transform);
++        }
++        else rb.simulated = false; // El fallback mueve transform directamente.
++        return go;
++    }
++
++    private GameObject CrearReceptor(string nombre, Vector2 posicion, string tag)
++    {
++        GameObject go = Crear(nombre, posicion, tag);
++        go.AddComponent<Receptor>();
++        go.AddComponent<BoxCollider2D>().isTrigger = true;
++        Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
++        rb.gravityScale = 0f;
++        rb.constraints = RigidbodyConstraints2D.FreezeAll;
++        return go;
++    }
++
++    private static ReposicionarDeObjetivoAction CrearRetirada(GameObject enemigo, float distancia, float cooldown)
++    {
++        return new ReposicionarDeObjetivoAction
++        {
++            Self = new BlackboardVariable<GameObject>(enemigo),
++            DistanciaSegura = new BlackboardVariable<float>(distancia),
++            PausaPrevia = new BlackboardVariable<float>(0f),
++            DuracionMaxima = new BlackboardVariable<float>(3f),
++            Velocidad = new BlackboardVariable<float>(6f),
++            Cooldown = new BlackboardVariable<float>(cooldown)
++        };
++    }
++
++    private static DispararProyectilAction CrearDisparo(GameObject enemigo, float pausa, float cooldown)
++    {
++        return new DispararProyectilAction
++        {
++            Self = new BlackboardVariable<GameObject>(enemigo),
++            PausaPrevia = new BlackboardVariable<float>(pausa),
++            Cooldown = new BlackboardVariable<float>(cooldown),
++            ActivarGrito = new BlackboardVariable<bool>(true)
++        };
++    }
++
++    private Node.Status Inicio(Node nodo)
++    {
++        nodosActivos.Add(nodo); // También permite limpiar si OnStart lanza una excepción.
++        Node.Status estado = (Node.Status)Metodo(nodo, "OnStart").Invoke(nodo, null);
++        if (estado != Node.Status.Running) nodosActivos.Remove(nodo);
++        return estado;
++    }
++
++    private static Node.Status Actualizar(Node nodo) => (Node.Status)Metodo(nodo, "OnUpdate").Invoke(nodo, null);
++    private void Fin(Node nodo)
++    {
++        nodosActivos.Remove(nodo);
++        Metodo(nodo, "OnEnd").Invoke(nodo, null);
++    }
++    private static MethodInfo Metodo(object objeto, string nombre)
++    {
++        MethodInfo metodo = objeto.GetType().GetMethod(nombre, BindingFlags.Instance | BindingFlags.NonPublic);
++        if (metodo == null) throw new MissingMethodException(objeto.GetType().Name, nombre);
++        return metodo;
++    }
++    private static FieldInfo Campo(object objeto, string nombre)
++    {
++        FieldInfo campo = objeto.GetType().GetField(nombre, BindingFlags.Instance | BindingFlags.NonPublic);
++        if (campo == null) throw new MissingFieldException(objeto.GetType().Name, nombre);
++        return campo;
++    }
++    private static Proyectil UnicoProyectilActivo(LanzadorProyectiles lanzador)
++    {
++        object pool = Campo(lanzador, "pool").GetValue(lanzador);
++        Exigir(pool != null, "el lanzador debe crear su pool");
++        var activos = (HashSet<Proyectil>)Campo(pool, "activos").GetValue(pool);
++        Exigir(activos.Count == 1, "debe existir exactamente un proyectil activo");
++        foreach (Proyectil proyectil in activos) return proyectil;
++        return null;
++    }
++    private static void Exigir(bool condicion, string mensaje)
++    {
++        if (!condicion) throw new InvalidOperationException(mensaje);
++    }
++
++    private void RegistrarError(string mensaje, string traza, LogType tipo)
++    {
++        if (tipo == LogType.Error || tipo == LogType.Exception || tipo == LogType.Assert) errores++;
++    }
++    private void DejarDeEscuchar()
++    {
++        if (!escuchando) return;
++        Application.logMessageReceived -= RegistrarError;
++        escuchando = false;
++    }
++    private void LimpiarFixtures()
++    {
++        foreach (Node nodo in nodosActivos)
++        {
++            try { Metodo(nodo, "OnEnd").Invoke(nodo, null); }
++            catch (Exception ex) { Debug.LogException(ex, this); }
++        }
++        nodosActivos.Clear();
++        // Cerrar el lanzador destruye los inactivos; sus proyectiles activos sobreviven,
++        // así que se desactivan y destruyen explícitamente antes de destruir el emisor.
++        foreach (LanzadorProyectiles lanzador in lanzadores)
++        {
++            if (lanzador == null) continue;
++            try
++            {
++                object pool = Campo(lanzador, "pool").GetValue(lanzador);
++                if (pool == null) continue;
++                var activos = (HashSet<Proyectil>)Campo(pool, "activos").GetValue(pool);
++                foreach (Proyectil proyectil in activos)
++                    if (proyectil != null) { proyectil.gameObject.SetActive(false); Destroy(proyectil.gameObject); }
++            }
++            catch (Exception ex) { Debug.LogException(ex, this); }
++        }
++        lanzadores.Clear();
++        foreach (GameObject go in fixtures)
++        {
++            if (go == null) continue;
++            try { go.SetActive(false); Destroy(go); }
++            catch (Exception ex) { Debug.LogException(ex, this); }
++        }
++        fixtures.Clear();
++    }
++    private void Restaurar()
++    {
++        try { LimpiarFixtures(); }
++        finally
++        {
++            DejarDeEscuchar();
++            foreach (GameObject go in pausados)
++            {
++                if (go == null) continue;
++                try { go.SetActive(true); }
++                catch (Exception ex) { Debug.LogException(ex, this); }
++            }
++            pausados.Clear();
++        }
++    }
++    private void OnDisable()
++    {
++        if (instancia != this) return;
++        Restaurar();
++        instancia = null;
++    }
++
++    private class Receptor : MonoBehaviour, IDamageable
++    {
++        public int Golpes { get; private set; }
++        public float Dano { get; private set; }
++        public void RecibirDano(float cantidad) { Golpes++; Dano += cantidad; }
++    }
++}
++#endif
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorDistanciaEspectroPlayMode.cs.meta b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorDistanciaEspectroPlayMode.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..b3cdc16cd2d378e8bc7dd0eff48082f9fd5e089f
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorDistanciaEspectroPlayMode.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: 901d80e45cf14d5a98ed06b584221edb
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..aff1486352de74d9a9472866f44aa797875ff4ab
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs
+@@ -0,0 +1,45 @@
++#if UNITY_EDITOR
++using System.Collections;
++using UnityEngine;
++
++// Solo prueba lógica: no valida grafos, prefabs ni escenas de juego.
++public class ValidadorEspectroPlayMode : MonoBehaviour
++{
++    private const float TiempoMaximoPorValidador = 60f;
++    private GameObject validadorActivo;
++
++    private IEnumerator Start()
++    {
++        yield return Ejecutar<ValidadorAtaqueMeleePlayMode>("ValidadorAtaqueMeleePlayMode");
++        yield return Ejecutar<ValidadorAparicionEspectroPlayMode>("ValidadorAparicionEspectroPlayMode");
++        yield return Ejecutar<ValidadorDistanciaEspectroPlayMode>("ValidadorDistanciaEspectroPlayMode");
++
++        // La destrucción no demuestra éxito: revisar los resultados individuales en consola.
++        Debug.Log("[Espectro] Validadores finalizados; revisar resultados individuales. Los nodos no validan grafo, selector ni guardas.");
++    }
++
++    private IEnumerator Ejecutar<T>(string nombre) where T : MonoBehaviour
++    {
++        validadorActivo = new GameObject(nombre);
++        validadorActivo.AddComponent<T>();
++        float limite = Time.realtimeSinceStartup + TiempoMaximoPorValidador;
++        while (validadorActivo != null && Time.realtimeSinceStartup < limite)
++            yield return null;
++
++        if (validadorActivo != null)
++        {
++            Debug.LogError($"[Espectro] {nombre} excedió {TiempoMaximoPorValidador} segundos.");
++            Destroy(validadorActivo);
++            yield return null;
++        }
++
++        validadorActivo = null;
++    }
++
++    private void OnDestroy()
++    {
++        if (validadorActivo != null)
++            Destroy(validadorActivo);
++    }
++}
++#endif
+diff --git a/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs.meta b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..4658afa022a29ecd7477481cba4e5ac2630c5439
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/PlayMode/ValidadorEspectroPlayMode.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: f590e80a0abc4c6c9d4e40a3f156caac
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests/Scenes.meta b/Assets/Features/Enemies/Espectros/Tests/Scenes.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..e87c7fd716d06178d61d3c82696082d5c98e2cda
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/Scenes.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: eb64a61635da4f63b25a930b85b6481c
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity b/Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity
+new file mode 100644
+index 0000000000000000000000000000000000000000..75cf448d1a5b150e3e508602a30c3e985ef982f9
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity
+@@ -0,0 +1,333 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!29 &1
++OcclusionCullingSettings:
++  m_ObjectHideFlags: 0
++  serializedVersion: 2
++  m_OcclusionBakeSettings:
++    smallestOccluder: 5
++    smallestHole: 0.25
++    backfaceThreshold: 100
++  m_SceneGUID: 00000000000000000000000000000000
++  m_OcclusionCullingData: {fileID: 0}
++--- !u!104 &2
++RenderSettings:
++  m_ObjectHideFlags: 0
++  serializedVersion: 10
++  m_Fog: 0
++  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
++  m_FogMode: 3
++  m_FogDensity: 0.01
++  m_LinearFogStart: 0
++  m_LinearFogEnd: 300
++  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
++  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
++  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
++  m_AmbientIntensity: 1
++  m_AmbientMode: 3
++  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
++  m_SkyboxMaterial: {fileID: 0}
++  m_HaloStrength: 0.5
++  m_FlareStrength: 1
++  m_FlareFadeSpeed: 3
++  m_HaloTexture: {fileID: 0}
++  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
++  m_DefaultReflectionMode: 0
++  m_DefaultReflectionResolution: 128
++  m_ReflectionBounces: 1
++  m_ReflectionIntensity: 1
++  m_CustomReflection: {fileID: 0}
++  m_Sun: {fileID: 0}
++  m_UseRadianceAmbientProbe: 0
++--- !u!157 &3
++LightmapSettings:
++  m_ObjectHideFlags: 0
++  serializedVersion: 13
++  m_BakeOnSceneLoad: 0
++  m_GISettings:
++    serializedVersion: 2
++    m_BounceScale: 1
++    m_IndirectOutputScale: 1
++    m_AlbedoBoost: 1
++    m_EnvironmentLightingMode: 0
++    m_EnableBakedLightmaps: 0
++    m_EnableRealtimeLightmaps: 0
++  m_LightmapEditorSettings:
++    serializedVersion: 12
++    m_Resolution: 2
++    m_BakeResolution: 40
++    m_AtlasSize: 1024
++    m_AO: 0
++    m_AOMaxDistance: 1
++    m_CompAOExponent: 1
++    m_CompAOExponentDirect: 0
++    m_ExtractAmbientOcclusion: 0
++    m_Padding: 2
++    m_LightmapParameters: {fileID: 0}
++    m_LightmapsBakeMode: 1
++    m_TextureCompression: 1
++    m_ReflectionCompression: 2
++    m_MixedBakeMode: 2
++    m_BakeBackend: 1
++    m_PVRSampling: 1
++    m_PVRDirectSampleCount: 32
++    m_PVRSampleCount: 512
++    m_PVRBounces: 2
++    m_PVREnvironmentSampleCount: 256
++    m_PVREnvironmentReferencePointCount: 2048
++    m_PVRFilteringMode: 1
++    m_PVRDenoiserTypeDirect: 1
++    m_PVRDenoiserTypeIndirect: 1
++    m_PVRDenoiserTypeAO: 1
++    m_PVRFilterTypeDirect: 0
++    m_PVRFilterTypeIndirect: 0
++    m_PVRFilterTypeAO: 0
++    m_PVREnvironmentMIS: 1
++    m_PVRCulling: 1
++    m_PVRFilteringGaussRadiusDirect: 1
++    m_PVRFilteringGaussRadiusIndirect: 5
++    m_PVRFilteringGaussRadiusAO: 2
++    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
++    m_PVRFilteringAtrousPositionSigmaIndirect: 2
++    m_PVRFilteringAtrousPositionSigmaAO: 1
++    m_ExportTrainingData: 0
++    m_TrainingDataDestination: TrainingData
++    m_LightProbeSampleCountMultiplier: 4
++  m_LightingDataAsset: {fileID: 0}
++  m_LightingSettings: {fileID: 0}
++--- !u!196 &4
++NavMeshSettings:
++  serializedVersion: 2
++  m_ObjectHideFlags: 0
++  m_BuildSettings:
++    serializedVersion: 3
++    agentTypeID: 0
++    agentRadius: 0.5
++    agentHeight: 2
++    agentSlope: 45
++    agentClimb: 0.4
++    ledgeDropHeight: 0
++    maxJumpAcrossDistance: 0
++    minRegionArea: 2
++    manualCellSize: 0
++    cellSize: 0.16666667
++    manualTileSize: 0
++    tileSize: 256
++    buildHeightMesh: 0
++    maxJobWorkers: 0
++    preserveTilesOutsideBounds: 0
++    debug:
++      m_Flags: 0
++  m_NavMeshData: {fileID: 0}
++--- !u!1 &100
++GameObject:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  serializedVersion: 6
++  m_Component:
++  - component: {fileID: 101}
++  - component: {fileID: 102}
++  - component: {fileID: 103}
++  - component: {fileID: 104}
++  - component: {fileID: 105}
++  m_Layer: 0
++  m_Name: Main Camera
++  m_TagString: MainCamera
++  m_Icon: {fileID: 0}
++  m_NavMeshLayer: 0
++  m_StaticEditorFlags: 0
++  m_IsActive: 1
++--- !u!4 &101
++Transform:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 100}
++  serializedVersion: 2
++  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
++  m_LocalPosition: {x: 0, y: 0, z: -10}
++  m_LocalScale: {x: 1, y: 1, z: 1}
++  m_ConstrainProportionsScale: 0
++  m_Children: []
++  m_Father: {fileID: 0}
++  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
++--- !u!20 &102
++Camera:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 100}
++  m_Enabled: 1
++  serializedVersion: 2
++  m_ClearFlags: 2
++  m_BackGroundColor: {r: 0.12, g: 0.13, b: 0.18, a: 1}
++  m_projectionMatrixMode: 1
++  m_GateFitMode: 2
++  m_FOVAxisMode: 0
++  m_Iso: 200
++  m_ShutterSpeed: 0.005
++  m_Aperture: 16
++  m_FocusDistance: 10
++  m_FocalLength: 50
++  m_BladeCount: 5
++  m_Curvature: {x: 2, y: 11}
++  m_BarrelClipping: 0.25
++  m_Anamorphism: 0
++  m_SensorSize: {x: 36, y: 24}
++  m_LensShift: {x: 0, y: 0}
++  m_NormalizedViewPortRect:
++    serializedVersion: 2
++    x: 0
++    y: 0
++    width: 1
++    height: 1
++  near clip plane: 0.3
++  far clip plane: 1000
++  field of view: 60
++  orthographic: 1
++  orthographic size: 8.4375
++  m_Depth: -1
++  m_CullingMask:
++    serializedVersion: 2
++    m_Bits: 4294967295
++  m_RenderingPath: -1
++  m_TargetTexture: {fileID: 0}
++  m_TargetDisplay: 0
++  m_TargetEye: 3
++  m_HDR: 1
++  m_AllowMSAA: 1
++  m_AllowDynamicResolution: 0
++  m_ForceIntoRT: 0
++  m_OcclusionCulling: 1
++  m_StereoConvergence: 10
++  m_StereoSeparation: 0.022
++--- !u!81 &103
++AudioListener:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 100}
++  m_Enabled: 1
++--- !u!114 &104
++MonoBehaviour:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 100}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
++  m_Name: 
++  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
++  m_RenderShadows: 1
++  m_RequiresDepthTextureOption: 2
++  m_RequiresOpaqueTextureOption: 2
++  m_CameraType: 0
++  m_Cameras: []
++  m_RendererIndex: -1
++  m_VolumeLayerMask:
++    serializedVersion: 2
++    m_Bits: 1
++  m_VolumeTrigger: {fileID: 0}
++  m_VolumeFrameworkUpdateModeOption: 2
++  m_RenderPostProcessing: 0
++  m_Antialiasing: 0
++  m_AntialiasingQuality: 2
++  m_StopNaN: 0
++  m_Dithering: 0
++  m_ClearDepth: 1
++  m_AllowXRRendering: 1
++  m_AllowHDROutput: 1
++  m_UseScreenCoordOverride: 0
++  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
++  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
++  m_RequiresDepthTexture: 0
++  m_RequiresColorTexture: 0
++  m_TaaSettings:
++    m_Quality: 3
++    m_FrameInfluence: 0.1
++    m_JitterScale: 1
++    m_MipBias: 0
++    m_VarianceClampScale: 0.9
++    m_ContrastAdaptiveSharpening: 0
++  m_Version: 2
++--- !u!114 &105
++MonoBehaviour:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 100}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
++  m_Name: 
++  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::Unity.RenderPipelines.Universal.PixelPerfectCamera
++  m_ComponentVersion: 1
++  m_AssetsPPU: 16
++  m_RefResolutionX: 480
++  m_RefResolutionY: 270
++  m_CropFrame: 3
++  m_GridSnapping: 2
++  m_FilterMode: 1
++  m_UpscaleRT: 1
++  m_PixelSnapping: 0
++  m_CropFrameX: 1
++  m_CropFrameY: 1
++  m_StretchFill: 0
++--- !u!1 &200
++GameObject:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  serializedVersion: 6
++  m_Component:
++  - component: {fileID: 201}
++  - component: {fileID: 202}
++  m_Layer: 0
++  m_Name: ValidadorEspectro
++  m_TagString: Untagged
++  m_Icon: {fileID: 0}
++  m_NavMeshLayer: 0
++  m_StaticEditorFlags: 0
++  m_IsActive: 1
++--- !u!4 &201
++Transform:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 200}
++  serializedVersion: 2
++  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
++  m_LocalPosition: {x: 0, y: 0, z: 0}
++  m_LocalScale: {x: 1, y: 1, z: 1}
++  m_ConstrainProportionsScale: 0
++  m_Children: []
++  m_Father: {fileID: 0}
++  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
++--- !u!114 &202
++MonoBehaviour:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 200}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: f590e80a0abc4c6c9d4e40a3f156caac, type: 3}
++  m_Name: 
++  m_EditorClassIdentifier: 
++--- !u!1660057539 &9223372036854775807
++SceneRoots:
++  m_ObjectHideFlags: 0
++  m_Roots:
++  - {fileID: 101}
++  - {fileID: 201}
+diff --git a/Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity.meta b/Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dd95f3e8680f3d176764dd5270ffff97c8aa30c
+--- /dev/null
++++ b/Assets/Features/Enemies/Espectros/Tests/Scenes/PruebaEspectro.unity.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: 4d218350108d4ce9a2809d10679fd2d0
++DefaultImporter:
++  externalObjects: {}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Features/Enemies/Scripts/SaludEnemigo.cs b/Assets/Features/Enemies/Scripts/SaludEnemigo.cs
+index c28aa3a9e047eaf1195b6b86420298899d1ef100..54447d088c5d24f58f286a84bd278e65df1355e3 100644
+--- a/Assets/Features/Enemies/Scripts/SaludEnemigo.cs
++++ b/Assets/Features/Enemies/Scripts/SaludEnemigo.cs
+@@ -19,6 +19,9 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
+ 
+     private SpriteRenderer spriteRenderer;
+     private Vector3 posicionOriginal;
++    private Color colorOriginal;
++    private Coroutine rutinaTambaleo;
++    private bool tambaleoActivo;
+     private bool estaMuerto = false;
+ 
+     public bool EstaMuerto => estaMuerto;
+@@ -48,8 +51,14 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
+             barraDeVida.value = vidaActual;
+         }
+ 
+-        // Ejecuta la animación por código de parpadeo y tambaleo
+-        StartCoroutine(EfectoTambaleoYColor());
++        // Reiniciar un flash activo sin guardar el rojo ni el desplazamiento como originales.
++        if (tambaleoActivo)
++        {
++            StopCoroutine(rutinaTambaleo);
++            FinalizarTambaleo();
++        }
++        tambaleoActivo = true;
++        rutinaTambaleo = StartCoroutine(EfectoTambaleoYColor());
+ 
+         if (vidaActual <= 0)
+         {
+@@ -103,10 +112,13 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
+     private IEnumerator EfectoTambaleoYColor()
+     {
+         posicionOriginal = transform.localPosition;
+-        Color colorOriginal = spriteRenderer.color;
+-
+-        // Cambiar a color rojo al recibir el golpe
+-        spriteRenderer.color = Color.red;
++        if (spriteRenderer != null)
++        {
++            colorOriginal = spriteRenderer.color;
++            Color rojo = Color.red;
++            rojo.a = colorOriginal.a;
++            spriteRenderer.color = rojo;
++        }
+ 
+         float tiempoPasado = 0f;
+         while (tiempoPasado < duracionTambaleo)
+@@ -119,24 +131,37 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
+             yield return null;
+         }
+ 
+-        // Restaurar estado original
++        FinalizarTambaleo();
++    }
++
++    private void FinalizarTambaleo()
++    {
++        tambaleoActivo = false;
+         transform.localPosition = posicionOriginal;
+-        spriteRenderer.color = colorOriginal;
++        if (spriteRenderer != null)
++        {
++            // El fade de aparición o muerte es dueño del alpha actual.
++            Color color = colorOriginal;
++            color.a = spriteRenderer.color.a;
++            spriteRenderer.color = color;
++        }
+     }
+ 
+     // Animación de muerte: Desvanecimiento suave (Fade Out) por código
+     private IEnumerator EfectoMuerte()
+     {
+-        Color colorInicial = spriteRenderer.color;
++        float alphaInicial = spriteRenderer != null ? spriteRenderer.color.a : 0f;
+         float tiempoPasado = 0f;
+ 
+         while (tiempoPasado < tiempoDesvanecimiento)
+         {
+             tiempoPasado += Time.deltaTime;
+-            float alpha = Mathf.Lerp(1f, 0f, tiempoPasado / tiempoDesvanecimiento);
+-
+-            // Disminuye la opacidad gradualmente
+-            spriteRenderer.color = new Color(colorInicial.r, colorInicial.g, colorInicial.b, alpha);
++            if (spriteRenderer != null)
++            {
++                Color color = spriteRenderer.color;
++                color.a = Mathf.Lerp(alphaInicial, 0f, tiempoPasado / tiempoDesvanecimiento);
++                spriteRenderer.color = color;
++            }
+ 
+             yield return null;
+         }
+diff --git a/Assets/Scenes/Nivel_01/Nivel_01_Estacion_Adrogue.unity b/Assets/Scenes/Nivel_01/Nivel_01_Estacion_Adrogue.unity
+index 4346b10d7028457547d2242fde06f85d6cd5828d..41a84167343c7cee13f67ce51d3ecd998f75e80c 100644
+--- a/Assets/Scenes/Nivel_01/Nivel_01_Estacion_Adrogue.unity
++++ b/Assets/Scenes/Nivel_01/Nivel_01_Estacion_Adrogue.unity
+@@ -7252,7 +7252,7 @@ TilemapRenderer:
+   m_RenderingLayerMask: 1
+   m_RendererPriority: 0
+   m_Materials:
+-  - {fileID: 2100000, guid: 1ea4aec66e6b01f408b09411d2851889, type: 2}
++  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+   m_StaticBatchInfo:
+     firstSubMesh: 0
+     subMeshCount: 0

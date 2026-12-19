@@ -22,7 +22,7 @@ PrefabInstance:
       objectReference: {fileID: -8983742339504177628, guid: 9af5f365e05b462449d2a24f1b38b990, type: 3}
     - target: {fileID: 3626916397498700004, guid: d0f58b04569233f4a8a5d1644474afbb, type: 3}
       propertyPath: m_SortingOrder
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: d0f58b04569233f4a8a5d1644474afbb, type: 3}
       propertyPath: m_LocalScale.x

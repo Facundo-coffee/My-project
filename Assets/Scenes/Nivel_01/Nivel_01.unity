@@ -4136,6 +4136,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 699724899}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &900000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2ed4f9c3ca1a4caea93f33e894b5e25f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -4153,3 +4166,4 @@ SceneRoots:
   - {fileID: 1043534962}
   - {fileID: 17959230}
   - {fileID: 1568227846}
+  - {fileID: 900000001}

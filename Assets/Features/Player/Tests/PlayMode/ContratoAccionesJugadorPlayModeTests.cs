@@ -36,6 +36,7 @@ public class ContratoAccionesJugadorPlayModeTests : MonoBehaviour
         yield return ValidarCaso("DesvincularLimpiaBarra", ValidarDesvincularLimpiaBarra);
         yield return ValidarCaso("JuancitoContratoComun", ValidarJuancitoContratoComun);
         yield return ValidarCaso("CambioReferenciaConservaRecurso", ValidarCambioReferenciaConservaRecurso);
+        yield return ValidarCaso("RevivirJuancitoFullVidaInvulnerable", ValidarRevivirJuancitoFullVidaInvulnerable);
 
         Debug.Log($"[ContratoCombate] RESULTADO FINAL: {casosPasados}/{resultados.Count} casos PASS");
         foreach (string resultado in resultados)
@@ -384,6 +385,51 @@ public class ContratoAccionesJugadorPlayModeTests : MonoBehaviour
         controlador.Configurar(compat, recurso);
 
         yield return conserva;
+    }
+
+    private IEnumerator ValidarRevivirJuancitoFullVidaInvulnerable()
+    {
+        GameObject objeto = new GameObject(
+            "JuancitoRevivirPrueba",
+            typeof(SpriteRenderer),
+            typeof(BoxCollider2D),
+            typeof(Movimiento2D),
+            typeof(SaludJugador));
+
+        SaludJugador salud = objeto.GetComponent<SaludJugador>();
+        salud.vidaMaxima = 100f;
+        salud.vidaActual = 100f;
+        salud.revivirAutomaticamente = true;
+        salud.duracionInvulnerabilidadRevivir = 0.2f;
+        salud.intervaloTitileoRevivir = 0.05f;
+        salud.alfaTitileoRevivir = 0.25f;
+
+        yield return null;
+
+        salud.RecibirDano(100f);
+        yield return null;
+
+        SpriteRenderer sprite = objeto.GetComponent<SpriteRenderer>();
+        Collider2D collider = objeto.GetComponent<Collider2D>();
+        Movimiento2D movimiento = objeto.GetComponent<Movimiento2D>();
+        bool revivio = Mathf.Approximately(salud.vidaActual, salud.vidaMaxima) &&
+                       salud.EstaInvulnerable &&
+                       sprite.enabled &&
+                       collider.enabled &&
+                       movimiento.enabled &&
+                       sprite.color.a < 1f;
+
+        salud.RecibirDano(100f);
+        bool invulnerable = salud.EstaInvulnerable &&
+                            Mathf.Approximately(salud.vidaActual, salud.vidaMaxima);
+
+        yield return new WaitForSeconds(0.25f);
+
+        bool terminoInvulnerabilidad = !salud.EstaInvulnerable &&
+                                       Mathf.Approximately(sprite.color.a, 1f);
+
+        Destroy(objeto);
+        yield return revivio && invulnerable && terminoInvulnerabilidad;
     }
 
     private void ConfigurarEscenaPrueba()

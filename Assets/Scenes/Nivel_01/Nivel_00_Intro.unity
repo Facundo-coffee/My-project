@@ -264,51 +264,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 501854381}
   m_CullTransparentMesh: 1
---- !u!1 &797902815
-GameObject:
+--- !u!1001 &797902815
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 797902817}
-  - component: {fileID: 797902816}
-  m_Layer: 0
-  m_Name: GameManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &797902816
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 90929937589912490, guid: 2ed4f9c3ca1a4caea93f33e894b5e25f, type: 3}
+      propertyPath: escenaDestino
+      value: Nivel_01_Estacion_Adrogue
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2ed4f9c3ca1a4caea93f33e894b5e25f, type: 3}
+--- !u!114 &797902816 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 90929937589912490, guid: 2ed4f9c3ca1a4caea93f33e894b5e25f, type: 3}
+  m_PrefabInstance: {fileID: 797902815}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 797902815}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a3dc347139914b49be8f39e6aaf8e99, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CambiarEscena
-  escenaDestino: Nivel_01
---- !u!4 &797902817
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 797902815}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.50164, y: -2.94293, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_EditorClassIdentifier: 
 --- !u!1 &805514686
 GameObject:
   m_ObjectHideFlags: 0
@@ -542,15 +525,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 0.658029
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 0.658029
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 0.658029
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -558,7 +541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -4.0000005
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -591,6 +574,10 @@ PrefabInstance:
     - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7878350319992209165, guid: 03792276ebd0e114ba932b748385d1a3, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -832,10 +819,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.03125
+    y: 0.03125
+    width: 0.9375
+    height: 0.9375
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -1109,7 +1096,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.001159668, y: -357.36}
+  m_AnchoredPosition: {x: 0.0012207031, y: -357.36}
   m_SizeDelta: {x: -939.13, y: -876.01}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2022877938
@@ -1126,13 +1113,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dialogo
   texto: {fileID: 501854383}
   dialogos:
-  - "Juancito, un joven de Adrogu\xE9, sale de una fiesta durante la noche y vuelve
-    a su casa. El recorrido transcurre con normalidad mientras avanza por las calles
-    de la ciudad"
-  - "sin embargo, durante el trayecto comienza a percibir situaciones extra\xF1as
-    y, al pasar por la Casa de la Cultura, Juancito observa por unos instantes una
-    Luz Mala que desaparece casi inmediatamente."
-  - "Aunque \xE9l no sabe lo que acaba de ver, contin\xFAa el camino hacia la estacion..."
+  - "Juanchi, Gachi y Pachi salen de una fiesta en plena noche de Adrogu\xE9. Entre
+    risas y apuro, caminan rumbo a la estaci\xF3n para no perder el \xFAltimo tren."
+  - "Sin embargo, a medida que avanzan por las calles desiertas, el aire se vuelve
+    espeso y algo extra\xF1o empieza a sentirse en la oscuridad..."
+  - "Sin sospechar que la noche apenas comienza, y que la estaci\xF3n ya no est\xE1
+    vac\xEDa, aceleran el paso hacia el and\xE9n..."
   caracteresPorSegundo: 30
   salteable: 0
   dialogoFinalizado:
@@ -1294,5 +1280,5 @@ SceneRoots:
   - {fileID: 805514687}
   - {fileID: 1070301290}
   - {fileID: 1148027177}
-  - {fileID: 797902817}
+  - {fileID: 797902815}
   - {fileID: 1488238479}

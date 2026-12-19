@@ -289,6 +289,10 @@ MonoBehaviour:
   vidaActual: 100
   barraDeVida: {fileID: 0}
   textoGameOver: {fileID: 0}
+  revivirAutomaticamente: 1
+  duracionInvulnerabilidadRevivir: 2
+  intervaloTitileoRevivir: 0.1
+  alfaTitileoRevivir: 0.25
   cooldownRecibirDano: 0.5
   duracionSacudida: 0.12
   fuerzaSacudida: 0.08
