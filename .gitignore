@@ -73,3 +73,15 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# DSH harness local state
+.dsh/
+
+# Developer scratch work
+scratch/
+
+# Unity UI Toolkit generated schemas
+/[Uu]IElementsSchema/
+
+# Unity crash recovery scenes
+/[Aa]ssets/_Recovery/
