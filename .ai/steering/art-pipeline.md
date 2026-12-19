@@ -44,13 +44,13 @@ Este valor debe ser **estrictamente idéntico** para todo sprite visible en jueg
 | **Pickups** (Mate, Medialuna) | `16x16` o `24x24` (o `32x32` sin reescalar) | ~12–20 px de alto | Aproximadamente 1/4 a 1/3 de la altura de Juancito |
 | **Proyectiles y VFX pequeños** | `16x16` o `32x32` | ~8–24 px | Sin escala de Transform; mantener contorno coherente |
 | **Tilesets y Props de escenario** | Múltiplos de `16 px` (`16x16`, `32x32`) | 1 tile `16x16` ≈ 1/3 de Juancito | Sin costuras visibles entre tiles adyacentes |
-| **Fondos / Capas de Parallax** | Resolución nativa 16:9 (`320x180` o `480x270`) | Píxel 1:1 con la cámara | Prohibido mezclar fondos de alta resolución arbitraria (ej. `750x563`) con sprites `64x64` |
+| **Fondos / Capas de Parallax** | Resolución nativa 16:9 **`480x270`** (`17 tiles` = `272 px` en `16x16`) | Píxel 1:1 con la cámara (`×4` entero en 1080p) | Prohibido mezclar fondos de alta resolución arbitraria (ej. `750x563`) con sprites `64x64` |
 
 3. **PPU Canónico y Cámara Pixel-Perfect:**
    - Todos los sprites del proyecto deben compartir un único `Pixels Per Unit (PPU)` global y coincidente con `Pixel Perfect Camera` (URP 2D), evitando escalados no enteros, shimmer o píxeles de distinto grosor.
    - **Estado actual y ruta de migración segura (Deuda Técnica Documentada):**
      - Actualmente los `.ase.meta`/`.aseprite.meta` existentes usan `spritePixelsToUnits: 100` con escalas desiguales en prefabs (`Juancito.prefab` en `6.062455`, `Pickup_Curacion_Medialuna.prefab` en `3`, `Pickup_Curacion_Mate.prefab` en `2`, `AlmaMula.prefab` en `1`), y tres `.png.meta` legacy (`Gaucho.png.meta`, `Mula.png.meta`, `Juancito de adrogué.png.meta`) conservan `filterMode: 1` (Bilinear).
-     - **Objetivo canónico al normalizar prefabs/escenas:** **`PPU = 16`** + **`localScale = (1, 1, 1)`** (donde `64 px = 4.0` unidades Unity, equivalente a los `~3.88` actuales de Juancito), acompañado de `Pixel Perfect Camera` con resolución de referencia entera 16:9 (`320x180` o `480x270`).
+     - **Objetivo canónico al normalizar prefabs/escenas (`F16`/`F18`):** **`PPU = 16`** + **`localScale = (1, 1, 1)`** (donde `64 px = 4.0` unidades Unity, equivalente a los `~3.88` actuales de Juancito), acompañado de `Pixel Perfect Camera` con resolución de referencia aprobada **`480x270`** (`16:9`, `orthographicSize = 8.4375`, escala entera `×4` en 1080p; `D-08` en `PLAN.md`).
      - **Regla transitoria mientras no se ejecute la spec de normalización:** No modificar masivamente `.meta` ni `localScale` de prefabs existentes fuera de una tarea dedicada (para no romper colliders, `ControladorAtaque` ni tests como `ValidadorAlmaMulaPlayMode`). Sin embargo, **todo asset nuevo** debe dibujarse a proporción real 1:1 respecto a Juancito en Aseprite, importarse con `Filter Mode: Point`, `Compression: None`, `MipMaps: Off`, sin escalas decimales arbitrarias, y quedar listo para operar con `localScale = (1, 1, 1)` al unificar PPU.
 
 ---
@@ -75,6 +75,14 @@ Este valor debe ser **estrictamente idéntico** para todo sprite visible en jueg
     - `Attack`: **4–6 frames** — anticipación (`120–180 ms`), strike/smear (`50–80 ms`), impacto (`80–120 ms`), recuperación (`100–150 ms`).
     - `Hurt`: **2 frames** (`80–120 ms`).
     - `Death`: **4–5 frames** (`100–150 ms`).
+
+### 3.1 Escenarios y Tilesets 2.5D (`/beatemup-oblique-tilesets`)
+
+Todo escenario, tileset y prop ambiental de *Juancito de Adrogué* debe seguir **proyección oblicua paralela (estilo *River City Girls*)** y validarse con `/beatemup-oblique-tilesets`:
+
+- **Pendiente oblicua estándar:** `1:1` (45°) sobre grilla `16x16`, con dirección de profundidad consistente en toda la escena y compresión vertical de `0.5x` en caras superiores/suelo.
+- **Volumen obligatorio:** Ningún prop o arquitectura de piso puede quedar en vista 2D plana; debe mostrar cara frontal + cara superior (y lateral si aplica) con jerarquía de luz *top-left* (`Top > Front > Side`) y sombra de contacto (AO) en la base.
+- **Separación figura-fondo:** Menor contraste y sin contornos negros puros de `1 px` en pisos caminables, reservando el máximo contraste para Juancito, enemigos y pickups.
 
 ---
 

@@ -22,8 +22,8 @@
 
 ### In Scope (MVP y Prototipo Actual)
 
-- **Alcance Ajustado al Equipo (3 Integrantes):** Tras la reestructuración del equipo a tres integrantes, el prototipo concentra la historia, los personajes y los escenarios en **Juancito**, el **Alma Mula** y el gaucho **Segundo**.
-- **Protagonista Único (Juancito):** Enfoque concentrado en Juancito como único personaje jugable (joven deportista de Adrogué, valiente, solidario y perseverante, especializado en combate cuerpo a cuerpo contundente; vestimenta canónica: buzo azul con capucha, pantalón gris y zapatillas deportivas blancas con detalles rojos).
+- **Alcance Ajustado al Equipo (3 Integrantes):** El prototipo concentra la historia y el combate en **Juanchi**, **Pachi**, **Gachi**, el **Alma Mula** y el gaucho **Segundo**, con un MVP acotado de personajes jugables y escenarios principales.
+- **Elenco Jugable MVP:** **Juanchi (Juancito)** funciona como base y tanque; **Pachi** usa combo de patadas, deslizamiento bajo y dash/carrera; **Gachi** usa cartas de tarot, gato espectral y limpieza energética. Los tres comparten movimiento, ataque ligero, ataque pesado y acción defensiva, y se pueden alternar durante la partida sin modo cooperativo.
 - **Mecánicas Centrales:** Desplazamiento lateral y en profundidad (belt-scroller/top-down 2D), salto, ataque melee, sistema reutilizable de proyectiles, sistema de salud con feedback visual (daño, tambaleo, hit-stop), y recolección de curaciones (mate y medialunas).
 - **Progresión Narrativa y Escenarios del Prototipo:** Recorrido lineal nocturno desde la **Estación de Adrogué** (encuentro y persecución/combate con Alma Mula) hacia el exterior e interior del **Castillo Castelforte** (enfrentamiento final contra Segundo).
 - **Enemigos Definidos para el Prototipo:**
@@ -34,7 +34,7 @@
 
 ### Out of Scope (Post-MVP / Futuras Expansiones)
 
-- **Personajes Jugables Adicionales:** Gachi (especializada en cartas mágicas a distancia) y Pachi (especializado en velocidad y skate) quedan descartados del prototipo actual tras el recorte a 3 integrantes; son evaluables como expansión o DLC futuro.
+- **Ataque Especial:** La barra/estado de recurso queda incluida en el MVP, pero el ataque especial activable al llenarla se difiere a una fase futura.
 - **Escenarios y Eventos Expandidos de Adrogué:** Casa Municipal de la Cultura (evento de la Luz Mala), Universidad Nacional Guillermo Brown (UNaB), Plaza Almirante Guillermo Brown, Casa Borges y otras localidades argentinas.
 - **Modos Multijugador / Cooperativo:** El juego está diseñado como experiencia single-player para PC.
 - **Sistemas Complejos de RPG / Inventario Extenso:** No habrá árboles de habilidades complejos, crafteo ni gestión de inventario pesado; se prioriza la inmediatez del Beat 'em up.
@@ -51,7 +51,9 @@
 
 ## Domain Glossary
 
-- **Juancito:** Protagonista del juego; joven deportista de Adrogué, valiente, decidido y de gran fuerza y resistencia física, que utiliza combate directo cuerpo a cuerpo para enfrentar lo paranormal. Viste buzo azul con capucha, pantalón gris y zapatillas blancas con detalles rojos.
+- **Juanchi (Juancito):** Protagonista del juego; joven deportista de Adrogué, valiente, decidido y de gran fuerza y resistencia física, que utiliza combate directo cuerpo a cuerpo para enfrentar lo paranormal. Viste buzo azul con capucha, pantalón gris y zapatillas blancas con detalles rojos.
+- **Pachi:** Personaje jugable masculino de estilo capoeira; usa combo de patadas, deslizamiento bajo y dash/carrera, con Estamina como recurso.
+- **Gachi:** Personaje jugable femenino especialista en tarot; usa cartas de tarot, gato espectral y limpieza energética, con Espíritu como recurso.
 - **Segundo:** Antagonista principal y jefe final; antiguo protector del Castillo Castelforte que quedó atrapado como espíritu inmortal tras realizar el ritual que selló a las criaturas del folclore argentino. Obsesionado con preservar el sello porque cree que romperlo provocaría un desastre mayor, confunde a Juancito con un invasor. Es un gaucho espectral (sombrero de ala ancha, poncho, bombacha de campo, botas, destellos sobrenaturales y ojos brillantes) de paso lento y pesado fuera de combate pero rápido y agresivo en pelea por fases.
 - **Alma Mula:** Criatura sobrenatural del folclore argentino cuyo encuentro nocturno en la Estación de Adrogué asusta a Juancito y desencadena su huida hacia Castelforte; actúa como enemigo/mini-jefe combatible.
 - **Estación de Adrogué:** Punto de partida nocturno del prototipo donde ocurre el encuentro inicial con el Alma Mula.

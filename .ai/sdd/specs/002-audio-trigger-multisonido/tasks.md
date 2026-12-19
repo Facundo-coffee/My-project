@@ -40,7 +40,6 @@
 ## Task T1: Implementar Catálogo por Clave y Pool Superpuesto en `AudioSourceTrigger`
 
 **Priority:** P0  
-**Estimate:** 45m  
 **Dependencies:** none  
 **Covers:** FR-001, FR-002, FR-003, FR-004, FR-005, NFR-001, NFR-002, NFR-003
 

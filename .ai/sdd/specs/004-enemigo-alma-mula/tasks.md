@@ -62,7 +62,6 @@ flowchart LR
 ## Task T1: Extender `LanzadorProyectiles` y crear la base reutilizable de enemigos
 
 **Priority:** P0  
-**Estimate:** 2h  
 **Dependencies:** none  
 **Covers:** FR-001, FR-004, FR-007, FR-008, FR-009, NFR-001, NFR-002, NFR-003, TD-001, TD-002, TD-004
 
@@ -100,7 +99,6 @@ flowchart LR
 ## Task T2: Implementar las 4 acciones atómicas reutilizables de Unity Behavior
 
 **Priority:** P0  
-**Estimate:** 3h  
 **Dependencies:** T1  
 **Covers:** FR-001, FR-002, FR-003, FR-004, FR-005, FR-009, NFR-001, NFR-002, NFR-003, D-001, D-004, D-005, D-006
 
@@ -134,7 +132,6 @@ flowchart LR
 ## Task T3: Implementar las 3 condiciones reutilizables de Unity Behavior
 
 **Priority:** P0  
-**Estimate:** 1.5h  
 **Dependencies:** T1  
 **Covers:** FR-001, FR-006, FR-009, NFR-001, NFR-003, TD-003
 
@@ -164,7 +161,6 @@ flowchart LR
 ## Task T4: Ensamblar `AlmaMula.asset`, `AlmaMula.prefab` y revisar `AlmaMula.controller`
 
 **Priority:** P0  
-**Estimate:** 2h  
 **Dependencies:** T2, T3  
 **Covers:** FR-006, FR-007, FR-008, NFR-002, NFR-003, D-002, D-003, D-007
 
@@ -198,7 +194,6 @@ flowchart LR
 ## Task T5: Validación PlayMode de Alma Mula, reutilización y no-regresión de Spec 003
 
 **Priority:** P1  
-**Estimate:** 2h  
 **Dependencies:** T4  
 **Covers:** FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, NFR-001, NFR-002, NFR-003, TD-005
 

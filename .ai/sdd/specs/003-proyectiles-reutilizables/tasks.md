@@ -51,7 +51,6 @@
 ## Task T1: Introducir `IDamageable` sin cambiar el comportamiento de salud
 
 **Priority:** P0  
-**Estimate:** 1h  
 **Dependencies:** none  
 **Covers:** FR-003, NFR-001, D-001, D-003
 
@@ -83,7 +82,6 @@
 ## Task T2: Implementar el ciclo de vuelo y resolución de colisiones
 
 **Priority:** P0  
-**Estimate:** 4h  
 **Dependencies:** T1  
 **Covers:** FR-001, FR-003, FR-004, FR-005, FR-006, FR-009, NFR-001, D-002, D-003, D-004
 
@@ -121,7 +119,6 @@
 ## Task T3: Crear emisor configurable, pool local y prefab placeholder
 
 **Priority:** P0  
-**Estimate:** 4h  
 **Dependencies:** T1, T2  
 **Covers:** FR-001, FR-002, FR-007, FR-008, FR-009, NFR-001, NFR-002, D-002, D-005, D-006
 
@@ -167,7 +164,6 @@
 ## Task T4: Añadir escenario y validador PlayMode independiente
 
 **Priority:** P0  
-**Estimate:** 4h  
 **Dependencies:** T1, T2, T3  
 **Covers:** FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, NFR-001, NFR-002, D-005
 

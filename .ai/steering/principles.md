@@ -1,7 +1,7 @@
 # Project Principles: Juancito de Adrogué
 
 > Status: Active
-> Last Updated: 2026-12-16
+> Last Updated: 2026-12-18
 
 ## Purpose
 
@@ -16,11 +16,11 @@ Este documento establece los principios de diseño y desarrollo que gobiernan la
 
 ## Principles
 
-### P-001: Foco en Juancito y Alcance Acotado (Single Character MVP)
+### P-001: Foco en el Elenco Jugable y Alcance Acotado
 
 **Level:** MUST  
-**Rule:** Juancito es el único personaje jugable del MVP y del prototipo actual (equipo de 3 integrantes enfocado en Juancito, Alma Mula y Segundo). Se prohíbe dispersar esfuerzos en personajes secundarios jugables (Gachi o Pachi) hasta que el personaje principal esté completamente pulido, jugable y probado de inicio a fin.  
-**Reason:** Decisión consensuada en el diseño del proyecto para ajustar el alcance a la conformación real del equipo, evitar retrasos y asegurar que el movimiento, animaciones y combate tengan la máxima calidad posible.  
+**Rule:** El MVP debe incluir a Juanchi, Pachi y Gachi como personajes jugables, con cambio de personaje durante la partida y sin convertir la experiencia en modo cooperativo. El alcance se mantiene acotado: un contrato común de movimiento y tres acciones por personaje, sprites MVP, recursos independientes y pruebas de cambio; no se incluyen ataque especial ni efectos visuales finales de habilidades.
+**Reason:** El elenco jugable aprobado permite construir el combate compartido sin dispersar el alcance en modos adicionales, manteniendo a Juanchi como base existente y entregando Pachi y Gachi con sus acciones propias.
 **Applies to:** PRD, SPEC, TASKS, EXEC, REVIEW
 
 ### P-002: Identidad Territorial y Cultural Auténtica
@@ -54,8 +54,8 @@ Este documento establece los principios de diseño y desarrollo que gobiernan la
 ### P-006: Creación Original y Propiedad Intelectual Limpia
 
 **Level:** MUST  
-**Rule:** Todos los personajes, escenarios, mecánicas, assets visuales/sonoros y piezas promocionales deben ser de creación propia del equipo y no incluir contenido protegido por derechos de terceros. La creación y edición píxel-a-píxel asistida mediante el servidor MCP `aseprite` y `/pixel-art-sprites` bajo dirección artística, paleta y aprobación explícita del equipo forma parte de la producción original del proyecto, manteniéndose prohibido incorporar assets de terceros o imágenes generadas por modelos de difusión/generadores externos de imagen en entregas finales.  
-**Reason:** Resguarda la propiedad intelectual original declarada en el Game Concept y cumple con los criterios académicos de producción propia, habilitando el flujo controlado de pixel art en Aseprite.  
+**Rule:** Todos los personajes, escenarios, mecánicas, assets visuales/sonoros y piezas promocionales deben ser de producción propia o dirigida por el equipo y no incluir assets comerciales ni contenido de terceros protegido por derechos de autor. La creación y edición mediante el servidor MCP `aseprite` y `/pixel-art-sprites` bajo dirección artística, paleta y aprobación explícita del equipo forma parte de la producción del proyecto. Para **retratos close-up e ilustraciones narrativas de UI**, queda explícitamente habilitado por el equipo el uso de generación asistida por difusión (p. ej. Nano Banana) como arte base, siempre que los archivos finales incorporados a `Assets/` sean adaptados, recortados, cuantizados/limpiados al lenguaje pixel art e importados como `.aseprite` limpios (manteniendo las salidas crudas de difusión fuera de `Assets/`).  
+**Reason:** Resguarda la originalidad del proyecto y evita incorporar assets de terceros, habilitando a la vez tanto el flujo pixel art en Aseprite como el flujo híbrido aprobado para retratos close-up de alta definición en UI.  
 **Applies to:** PRD, SPEC, TASKS, EXEC, REVIEW
 
 ### P-007: Densidad de Píxeles Uniforme (Cero Mixels)
@@ -74,7 +74,7 @@ Este documento establece los principios de diseño y desarrollo que gobiernan la
 
 ## Review Expectations
 
-- [ ] Los requisitos respetan que Juancito es el único protagonista del MVP (`P-001`).
+- [ ] Los requisitos respetan el elenco jugable aprobado (Juanchi, Pachi y Gachi), el cambio de personaje y el alcance acotado sin cooperativo (`P-001`).
 - [ ] Los escenarios y amenazas mantienen coherencia con Adrogué (Estación de Adrogué y Castillo Castelforte en el prototipo) y el folclore argentino (Alma Mula, Segundo, mate/medialunas) (`P-002`).
 - [ ] Las tareas de combate incluyen tareas de feedback visual y sonoro (`P-003`).
 - [ ] El código mantiene componentes modulares e independientes (`P-004`).

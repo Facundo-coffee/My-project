@@ -49,7 +49,6 @@
 ## Task T1: Creación de la Estructura de Directorios Target
 
 **Priority:** P0  
-**Estimate:** 15m  
 **Dependencies:** none  
 **Covers:** FR-001  
 
@@ -77,7 +76,6 @@
 ## Task T2: Migración del Core Compartido (`Assets/_Core/`)
 
 **Priority:** P0  
-**Estimate:** 30m  
 **Dependencies:** T1  
 **Covers:** FR-003, FR-005, NFR-001  
 
@@ -112,7 +110,6 @@
 ## Task T3: Migración del Slice de Jugador (`Assets/Features/Player/`)
 
 **Priority:** P0  
-**Estimate:** 30m  
 **Dependencies:** T1  
 **Covers:** FR-002, FR-005, US-001, US-002  
 
@@ -153,7 +150,6 @@
 ## Task T4: Migración de Slices de Enemigos, Pickups, Diálogos y Entorno
 
 **Priority:** P0  
-**Estimate:** 40m  
 **Dependencies:** T1  
 **Covers:** FR-004, FR-005, NFR-003  
 
@@ -193,7 +189,6 @@
 ## Task T5: Verificación de Integridad de Metadatos, GUIDs y Compilación
 
 **Priority:** P0  
-**Estimate:** 20m  
 **Dependencies:** T2, T3, T4  
 **Covers:** FR-005, NFR-002, US-003  
 

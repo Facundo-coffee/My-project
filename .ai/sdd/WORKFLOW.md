@@ -1,47 +1,50 @@
-# SDD Workflow: Juancito de Adrogué
+# SDD Workflow (Game): Juancito de Adrogué
 
-Guía práctica del flujo Spec-Driven Development (SDD) para el desarrollo asistido por IA en el proyecto *Juancito de Adrogué*.
+Guía práctica del flujo Spec-Driven Development para juegos (`sdd-game-*`) en el proyecto *Juancito de Adrogué*.
 
 ## Pipeline Central
 
 ```text
-IDEA -> PLAN -> REQUIREMENTS -> DESIGN -> TASKS -> IMPLEMENTATION -> REVIEW
+(IDEA) → PLAN → SPEC → EXEC → (REVIEW)
 ```
 
-1. **IDEA (`/sdd-idea`):** Exploración y lluvia de ideas sin compromiso técnico vinculante.
-2. **PLAN (`/sdd-plan`):** Mapa de ruta (roadmap), definición de fases (MVP vs Essentials) y límites de las características.
-3. **REQUIREMENTS (`/sdd-prd`):** Contrato funcional (QUÉ y POR QUÉ). Historias de usuario, criterios de aceptación, requerimientos funcionales EARS y no funcionales (NFRs).
-4. **DESIGN (`/sdd-spec`):** Contrato técnico (CÓMO). Arquitectura, diagramas de flujo, componentes Unity, estado, física y decisiones técnicas (ADRs).
-5. **TASKS (`/sdd-tasks`):** Desglose en tareas atómicas con estimaciones, criterios de aceptación, archivos involucrados y verificación.
-6. **IMPLEMENTATION (`/sdd-exec`):** Escritura y modificación de código C#, assets, prefabs y escenas según las tareas aprobadas.
-7. **REVIEW (`/sdd-review`):** Auditoría y verificación contra requerimientos, diseño y tareas.
+1. **IDEA (`/sdd-game-idea`, opcional):** Exploración y lluvia de ideas sin compromiso técnico. Salteable si la dirección ya está clara.
+2. **PLAN (`/sdd-game-plan`):** Visión, pilares de diseño, core gameplay loop, feature map y MVP del juego.
+3. **SPEC (`/sdd-game-spec`):** Contrato unificado (QUÉ + CÓMO + arte) y cola de trabajo (sin estimaciones). Emite `spec.md` y `tasks.md` con un único gate `spec:approved`.
+4. **EXEC (`/sdd-game-exec`):** Implementación de tareas aprobadas — código C#, assets, prefabs y escenas.
+5. **REVIEW (`/sdd-game-review`, opcional):** Auditoría contra `spec.md` y `tasks.md`, manual o por agente.
 
 ## Reglas de Compuertas (Gate Rules)
 
-- **No escribir código antes de que las tareas estén aprobadas (`tasks:approved`).**
-- **No redactar diseño vinculante antes de que los requisitos estén aprobados (`requirements:approved`).**
-- **No redactar tareas vinculantes antes de que el diseño esté aprobado (`design:approved`).**
-- Cada directorio de feature en `.ai/sdd/specs/NNN-feature-name/` debe contener su archivo `.status`.
+- **No escribir código antes de `spec:approved`.**
+- **`spec.md` (contrato) y `tasks.md` (cola) se aprueban juntos** en un único gate `spec:approved`.
+- Cada feature en `.ai/sdd/specs/NNN-feature-name/` debe contener su archivo `.status`.
+- Los drafts no desbloquean implementación; solo la aprobación humana explícita promueve a `spec:approved`.
+
+## Verificación (definida en steering, no en los skills)
+
+Los comandos de verificación viven en `.ai/steering/tech-stack.md` (§ Testing / Verificación). Los skills `spec`/`exec`/`review` los leen de ahí y nunca inventan comandos. Si un comando no existe, se marca `manual/N/A`.
 
 ## Sub-flujo de Arte y Animación (Aseprite MCP + `/pixel-art-sprites`)
 
-Cuando una feature incluya sprites, tilesets o animaciones pixel art, el pipeline SDD incorpora las siguientes prácticas siguiendo `@.ai/steering/art-pipeline.md` (sin agregar compuertas adicionales):
+Cuando una feature incluya sprites, tilesets o animaciones pixel art, el pipeline incorpora las prácticas de `@.ai/steering/art-pipeline.md` (sin compuertas adicionales):
 
-1. **REQUIREMENTS:** Especificar estados visuales, telegrafías de ataque, feedback de daño/muerte y legibilidad requerida.
-2. **DESIGN:** Incluir la sección *Asset & Animation Contract* (plantilla en `art-pipeline.md`) definiendo archivo `.aseprite` destino, lienzo y proporción 1:1 respecto a Juancito (`64x64`), PPU/escala (`localScale = (1, 1, 1)`), paleta, `tags`, frames, duraciones, pivote `Bottom Center` y parámetros de `Animator`.
-3. **TASKS:** Separar explícitamente las tareas de diseño/animación en Aseprite de las tareas de código C#, prefabs y escenas.
-4. **IMPLEMENTATION:** Ejecutar el skill `/pixel-art-sprites` junto con el servidor MCP `aseprite` (llamando a `animation_workflow_guide` antes de animar) y pasar los Quality Gates (`view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`) antes de integrar en Unity mediante `com.unity.2d.aseprite`.
-5. **REVIEW:** Verificar el checklist de arte en `art-pipeline.md` y correr la auditoría de densidad de píxeles (`.meta` con `Filter Mode = Point`, PPU consistente y `localScale = (1, 1, 1)` en prefabs).
+1. **SPEC:** Incluir en `spec.md` la sección *Asset & Animation Contract* (plantilla en `art-pipeline.md`) definiendo archivo `.aseprite` destino, lienzo y proporción 1:1, PPU/escala (`localScale = (1, 1, 1)`), paleta, `tags`, frames, duraciones, pivote `Bottom Center` y parámetros de `Animator`.
+2. **EXEC:** Ejecutar `/pixel-art-sprites` + MCP `aseprite` (invocando `animation_workflow_guide` antes de animar) y pasar los Quality Gates (`view_sprite`, `get_color_stats`, `lint_sprite`, `audit_animation`) antes de integrar en Unity mediante `com.unity.2d.aseprite`.
+3. **REVIEW:** Verificar el checklist de arte de `art-pipeline.md` y la auditoría de densidad de píxeles (`.meta` con `Filter Mode = Point`, PPU consistente y `localScale = (1, 1, 1)` en prefabs).
 
 ## Estados Válidos de `.status`
 
-- `idea:exploring` / `idea:captured`
-- `plan:draft` / `plan:approved`
-- `requirements:draft` / `requirements:approved`
-- `design:draft` / `design:approved`
-- `tasks:draft` / `tasks:approved`
-- `implementation:in-progress` / `implementation:done`
-- `review:done`
+```text
+spec:draft → spec:approved → implementation:in-progress → implementation:done → review:done
+```
+
+Estados de nivel idea/plan (en header + INDEX, no en `.status` por feature):
+
+```text
+idea:exploring / idea:captured
+plan:draft / plan:approved
+```
 
 ## Estructura Canónica de Directorios
 
@@ -49,7 +52,7 @@ Cuando una feature incluya sprites, tilesets o animaciones pixel art, el pipelin
 .ai/
   steering/
     product.md       # Visión, público, límites y glosario
-    tech-stack.md    # Unity 6, URP, Input System, C#
+    tech-stack.md    # Unity 6, URP, Input System, C# + verificación
     conventions.md   # Estilo C#, arquitectura, tags, capas
     principles.md    # Reglas MUST/SHOULD de gobernanza
     art-pipeline.md  # Flujo pixel art, MCP aseprite y densidad uniforme
@@ -57,13 +60,11 @@ Cuando una feature incluya sprites, tilesets o animaciones pixel art, el pipelin
     INDEX.md         # Tablero general
     WORKFLOW.md      # Esta guía
     PLAN.md          # Plan y mapa de features del juego
-    handoff/         # Handoffs consolidados para downstream
+    ideas/           # Ideas (opcional)
     specs/           # Especificaciones detalladas por feature
-      001-feature-slug/
+      NNN-feature-slug/
         .status
-        requirements.md
-        design.md
-        tasks.md
-        review.md
+        spec.md      # Contrato WHAT+HOW+arte
+        tasks.md     # Cola de trabajo (sin estimaciones)
+        review.md    # Opcional
 ```
-

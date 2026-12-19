@@ -1,12 +1,14 @@
 # SDD Index: Juancito de Adrogué
 
+> Flujo: `sdd-game-*` (migrado 2026-12-18 desde el flujo business). Los specs usan `spec.md` (WHAT+HOW) + `tasks.md` (cola, sin estimaciones).
+
 ## Upstream Handoffs
 
 - `.ai/strategy/handoff/strategy-brief.md`: No aplicable (iniciado desde GDD High Concept y repositorio local existente).
 
 ## Plan
 
-- `.ai/sdd/PLAN.md`: `plan:approved` (Plan de Producto y Mapeo de Features de Juancito de Adrogué, alineado con `TP N°2 (Entrega 2)` y `Game Concept`; alcance de prototipo: Estación de Adrogué → Alma Mula → Castelforte → Segundo).
+- `.ai/sdd/PLAN.md`: `plan:approved` (Plan actualizado para incluir Pachi y Gachi como jugables en el MVP, completar el contrato común de combate y recursos, y conservar Juanchi como base existente).
 
 ## Ideas
 
@@ -22,25 +24,45 @@
 
 | Campo | Valor | Notas |
 |-------|-------|-------|
-| Próximo Feature ID | 005 | Recalcular desde el sistema de archivos antes de crear una nueva spec |
+| Próximo Feature ID | 013 | Recalcular desde el sistema de archivos antes de crear una nueva spec |
 | Problemas de Numeración | Ninguno | Sin prefijos duplicados ni estados inválidos |
 
 ## Specs
 
-| ID | Feature | Status | Requirements | Design | Tasks | Review |
-|----|---------|--------|--------------|--------|-------|--------|
-| 001 | Reestructuración a Feature Folders | implementation:done | .ai/sdd/specs/001-reestructuracion-feature-folders/requirements.md | .ai/sdd/specs/001-reestructuracion-feature-folders/design.md | .ai/sdd/specs/001-reestructuracion-feature-folders/tasks.md | - |
-| 002 | Disparador de Audio Multisonido (`AudioSourceTrigger`) | implementation:done | .ai/sdd/specs/002-audio-trigger-multisonido/requirements.md | .ai/sdd/specs/002-audio-trigger-multisonido/design.md | .ai/sdd/specs/002-audio-trigger-multisonido/tasks.md | - |
-| 003 | Proyectiles reutilizables y daño común | implementation:done | .ai/sdd/specs/003-proyectiles-reutilizables/requirements.md | .ai/sdd/specs/003-proyectiles-reutilizables/design.md | .ai/sdd/specs/003-proyectiles-reutilizables/tasks.md | - |
-| 004 | Enemigo Alma Mula y comportamientos reutilizables | implementation:in-progress | .ai/sdd/specs/004-enemigo-alma-mula/requirements.md | .ai/sdd/specs/004-enemigo-alma-mula/design.md | .ai/sdd/specs/004-enemigo-alma-mula/tasks.md | .ai/sdd/specs/004-enemigo-alma-mula/review.md |
+| ID | Feature | Status | Spec | Tasks | Review |
+|----|---------|--------|------|-------|--------|
+| 001 | Reestructuración a Feature Folders | implementation:done | .ai/sdd/specs/001-reestructuracion-feature-folders/spec.md | .ai/sdd/specs/001-reestructuracion-feature-folders/tasks.md | - |
+| 002 | Disparador de Audio Multisonido (`AudioSourceTrigger`) | review:done | .ai/sdd/specs/002-audio-trigger-multisonido/spec.md | .ai/sdd/specs/002-audio-trigger-multisonido/tasks.md | .ai/sdd/specs/002-audio-trigger-multisonido/review.md |
+| 003 | Proyectiles reutilizables y daño común | implementation:done | .ai/sdd/specs/003-proyectiles-reutilizables/spec.md | .ai/sdd/specs/003-proyectiles-reutilizables/tasks.md | - |
+| 004 | Enemigo Alma Mula y comportamientos reutilizables | implementation:in-progress | .ai/sdd/specs/004-enemigo-alma-mula/spec.md | .ai/sdd/specs/004-enemigo-alma-mula/tasks.md | .ai/sdd/specs/004-enemigo-alma-mula/review.md |
+| 005 | Estándar Pixel-Perfect Global, Cámara 2D y Normalización de Prefabs (F16) | review:done | .ai/sdd/specs/005-normalizacion-pixel-perfect/spec.md | .ai/sdd/specs/005-normalizacion-pixel-perfect/tasks.md | .ai/sdd/specs/005-normalizacion-pixel-perfect/review.md |
+| 006 | Tileset y Props 2.5D (oblicuos) de Estación de Adrogué y Cámara 480×270 (F18) — re-spec | implementation:in-progress | .ai/sdd/specs/006-escenario-estacion-adrogue/spec.md | .ai/sdd/specs/006-escenario-estacion-adrogue/tasks.md | - |
+| 007 | Sistema de Diálogo JRPG Orquestable (F06) | review:done | .ai/sdd/specs/007-sistema-dialogo-jrpg/spec.md | .ai/sdd/specs/007-sistema-dialogo-jrpg/tasks.md | .ai/sdd/specs/007-sistema-dialogo-jrpg/review.md |
+| 008 | Contrato Común de Combate y Recursos (F23) | implementation:in-progress | .ai/sdd/specs/008-contrato-combate-recursos/spec.md | .ai/sdd/specs/008-contrato-combate-recursos/tasks.md | - |
+| 009 | Retratos Close-Up Pixel Art — Juanchi, Gachi y Pachi (F19) | implementation:in-progress | .ai/sdd/specs/009-retratos-closeup-pixel-art/spec.md | .ai/sdd/specs/009-retratos-closeup-pixel-art/tasks.md | - |
+| 010 | Atlas y Props del Túnel Peatonal de Adrogué — Subnivel 01-02 (F18, continuación) | implementation:in-progress | .ai/sdd/specs/010-tunel-estacion-adrogue/spec.md | .ai/sdd/specs/010-tunel-estacion-adrogue/tasks.md | - |
+| 011 | Sprites y Animaciones MVP de Pachi y Gachi (F22) | implementation:in-progress | .ai/sdd/specs/011-sprites-combate-pachi-gachi/spec.md | .ai/sdd/specs/011-sprites-combate-pachi-gachi/tasks.md | - |
+| 012 | Completar Sprites y Contrato de Juanchi (F26) | spec:approved | .ai/sdd/specs/012-sprites-combate-juanchi/spec.md | .ai/sdd/specs/012-sprites-combate-juanchi/tasks.md | - |
 
 ## Handoff
 
-- `.ai/sdd/handoff/sdd-brief.md`: Handoff vigente para `004-enemigo-alma-mula` (`implementation:in-progress`).
+- Opcional y a demanda (`/sdd-game-handoff`): se genera `.ai/sdd/handoff/sdd-brief.md` solo si hay un consumidor externo (contratista, otro equipo/paquete, retoma asíncrona). No es parte del flujo por defecto.
 
 ## Próximas Acciones
 
-- [x] Ejecutar la reestructuración completa a Feature Folders y Shared Core (`/sdd-exec`).
+> Histórico: los items marcados `[x]` se ejecutaron con el flujo business `/sdd-*`. El flujo vigente es `/sdd-game-*`.
+
+- [x] Ejecutar la reestructuración completa a Feature Folders y Shared Core.
 - [x] Alinear steering y `PLAN.md` con la documentación vigente (Entrega 2 y Game Concept).
-- [ ] Completar y revisar `004-enemigo-alma-mula` (`/sdd-review`).
+- [x] Ejecutar `F16` (Spec `005-normalizacion-pixel-perfect`) y revisar (`review:done`).
+- [x] Especificar, diseñar y descomponer `007-sistema-dialogo-jrpg` (F06).
+- [x] Crear y aprobar `008-contrato-combate-recursos` (spec).
+- [x] Crear y aprobar `009-retratos-closeup-pixel-art` (spec).
+- [x] Revisar y aprobar `011-sprites-combate-pachi-gachi` (F22) y `012-sprites-combate-juanchi` (F26).
+- [ ] Ejecutar `008-contrato-combate-recursos` con `/sdd-game-exec`.
+- [ ] Ejecutar `009-retratos-closeup-pixel-art` con `/sdd-game-exec` (`T1`–`T5`, validación visual tras `T2.1`), y continuar el frente narrativo con `F20` (sprites de escena y cinemáticas).
+- [ ] Completar el rearmado visual de escenas y especificar/ejecutar `F17` (sprites 1:1 con Aseprite MCP) y `F18` (escenarios 480×270) con `/sdd-game-spec` + `/sdd-game-exec`.
+- [ ] `006-escenario-estacion-adrogue` (andenes): `T1`–`T5` completadas (`implementation:in-progress`); pendiente `T6` en Unity Editor (Tile Palette + Sprite Atlas + re-vincular `Cartel_Estacion.prefab` + Inspector/Console).
+- [ ] Completar y revisar `004-enemigo-alma-mula` con `/sdd-game-review`.
+- [ ] `010-tunel-estacion-adrogue`: T1, T2, T4 completados y T3 creado/auditado por `.meta`; pendiente únicamente abrir Unity Editor para confirmar importación en Inspector y Consola sin errores.
 - [ ] Especificar el siguiente hito del prototipo: `F11` (Castillo Castelforte y Jefe Final Segundo) o integración de nivel de `F10`.
