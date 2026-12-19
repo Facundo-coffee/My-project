@@ -43,6 +43,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Juancito
       objectReference: {fileID: 0}
+    - target: {fileID: -2253911629886400664, guid: c2ab03fca2413b64581e7cf3c583b779, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 3626916397498700004, guid: c2ab03fca2413b64581e7cf3c583b779, type: 3}
       propertyPath: m_FlipX
       value: 0
@@ -190,9 +194,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d90eba642a6af3b458555f5c720a7f9e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movimiento2D
   velocidad: 5
+  spriteRenderer: {fileID: 0}
+  controladorAtaque: {fileID: 0}
+  spriteMiraDerechaPorDefecto: 1
 --- !u!50 &5022403755283032566
 Rigidbody2D:
   serializedVersion: 5
@@ -258,7 +265,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.53125, y: 0}
-    oldSize: {x: 0.32, y: 0.64}
+    oldSize: {x: 2, y: 4}
     newSize: {x: 0.32, y: 0.64}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -276,13 +283,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3daab30958ea3d6468ee85f2fc3bf6c5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: '::'
   vidaMaxima: 100
   vidaActual: 100
   barraDeVida: {fileID: 0}
   textoGameOver: {fileID: 0}
-  danoPorSegundo: 25
   cooldownRecibirDano: 0.5
   duracionSacudida: 0.12
   fuerzaSacudida: 0.08
@@ -296,7 +302,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8aab9a9265e17e24396c9fb8d7b06a84, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: '::'
   controladorAtaque: {fileID: 6002411629464366224}
   radioAtaque: 0.8
@@ -326,49 +332,6 @@ MonoBehaviour:
   triggerAtaque: Ataque
   triggerAtaquePesado: AtaquePesado
   triggerDefensivo: Defensivo
---- !u!114 &8000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8925736774141404040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5701f86539974bdcaef40ed4cd779da4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ControladorAccionesJugador
-  ventanaCombo: 0.6
---- !u!114 &8000000000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8925736774141404040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5bfc733ecb3a4fa5a5c38b35c73c3bc6, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::RecursoJugador
-  tipoRecurso: 0
-  valorActual: 100
-  valorMaximo: 100
---- !u!114 &8000000000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8925736774141404040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 65a858d733d84a4da41e522434773cf5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AccionesJugadorJuanchiCompat
-  combate: {fileID: 137310077213784706}
-  controlador: {fileID: 8000000000000001}
-  recurso: {fileID: 8000000000000002}
 --- !u!95 &5000770732707384406
 Animator:
   serializedVersion: 7
@@ -547,7 +510,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.53125, y: 0}
-    oldSize: {x: 0.32, y: 0.64}
+    oldSize: {x: 2, y: 4}
     newSize: {x: 0.32, y: 0.64}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -555,3 +518,46 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2, y: 4}
   m_EdgeRadius: 0
+--- !u!114 &8000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8925736774141404040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5701f86539974bdcaef40ed4cd779da4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControladorAccionesJugador
+  ventanaCombo: 0.6
+--- !u!114 &8000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8925736774141404040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bfc733ecb3a4fa5a5c38b35c73c3bc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecursoJugador
+  tipoRecurso: 0
+  valorActual: 100
+  valorMaximo: 100
+--- !u!114 &8000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8925736774141404040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65a858d733d84a4da41e522434773cf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AccionesJugadorJuanchiCompat
+  combate: {fileID: 137310077213784706}
+  controlador: {fileID: 8000000000000001}
+  recurso: {fileID: 8000000000000002}
