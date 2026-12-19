@@ -19,6 +19,9 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
 
     private SpriteRenderer spriteRenderer;
     private Vector3 posicionOriginal;
+    private Color colorOriginal;
+    private Coroutine rutinaTambaleo;
+    private bool tambaleoActivo;
     private bool estaMuerto = false;
 
     public bool EstaMuerto => estaMuerto;
@@ -48,8 +51,14 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
             barraDeVida.value = vidaActual;
         }
 
-        // Ejecuta la animación por código de parpadeo y tambaleo
-        StartCoroutine(EfectoTambaleoYColor());
+        // Reiniciar un flash activo sin guardar el rojo ni el desplazamiento como originales.
+        if (tambaleoActivo)
+        {
+            StopCoroutine(rutinaTambaleo);
+            FinalizarTambaleo();
+        }
+        tambaleoActivo = true;
+        rutinaTambaleo = StartCoroutine(EfectoTambaleoYColor());
 
         if (vidaActual <= 0)
         {
@@ -103,10 +112,13 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
     private IEnumerator EfectoTambaleoYColor()
     {
         posicionOriginal = transform.localPosition;
-        Color colorOriginal = spriteRenderer.color;
-
-        // Cambiar a color rojo al recibir el golpe
-        spriteRenderer.color = Color.red;
+        if (spriteRenderer != null)
+        {
+            colorOriginal = spriteRenderer.color;
+            Color rojo = Color.red;
+            rojo.a = colorOriginal.a;
+            spriteRenderer.color = rojo;
+        }
 
         float tiempoPasado = 0f;
         while (tiempoPasado < duracionTambaleo)
@@ -119,24 +131,37 @@ public class SaludEnemigo : MonoBehaviour, IDamageable
             yield return null;
         }
 
-        // Restaurar estado original
+        FinalizarTambaleo();
+    }
+
+    private void FinalizarTambaleo()
+    {
+        tambaleoActivo = false;
         transform.localPosition = posicionOriginal;
-        spriteRenderer.color = colorOriginal;
+        if (spriteRenderer != null)
+        {
+            // El fade de aparición o muerte es dueño del alpha actual.
+            Color color = colorOriginal;
+            color.a = spriteRenderer.color.a;
+            spriteRenderer.color = color;
+        }
     }
 
     // Animación de muerte: Desvanecimiento suave (Fade Out) por código
     private IEnumerator EfectoMuerte()
     {
-        Color colorInicial = spriteRenderer.color;
+        float alphaInicial = spriteRenderer != null ? spriteRenderer.color.a : 0f;
         float tiempoPasado = 0f;
 
         while (tiempoPasado < tiempoDesvanecimiento)
         {
             tiempoPasado += Time.deltaTime;
-            float alpha = Mathf.Lerp(1f, 0f, tiempoPasado / tiempoDesvanecimiento);
-
-            // Disminuye la opacidad gradualmente
-            spriteRenderer.color = new Color(colorInicial.r, colorInicial.g, colorInicial.b, alpha);
+            if (spriteRenderer != null)
+            {
+                Color color = spriteRenderer.color;
+                color.a = Mathf.Lerp(alphaInicial, 0f, tiempoPasado / tiempoDesvanecimiento);
+                spriteRenderer.color = color;
+            }
 
             yield return null;
         }
