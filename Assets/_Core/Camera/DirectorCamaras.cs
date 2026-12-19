@@ -18,6 +18,12 @@ public class DirectorCamaras : MonoBehaviour
     [Tooltip("Si está activo, habilita/deshabilita el GameObject de la cámara de combate además de cambiar su prioridad.")]
     [SerializeField] private bool gestionarActivacionGameObject = false;
 
+    [Header("Seguimiento del Jugador")]
+    [Tooltip("Si camaraPrincipal no tiene TrackingTarget asignado, busca automáticamente al GameObject con el tag indicado.")]
+    [SerializeField] private bool autoAsignarJugador = true;
+
+    [SerializeField] private string tagJugador = "Player";
+
     private CinemachineCamera camaraCombateActual;
 
     public event Action<CinemachineCamera> CamaraActivaCambiada;
@@ -34,6 +40,8 @@ public class DirectorCamaras : MonoBehaviour
 
     private void InicializarCamaras()
     {
+        AsignarObjetivoJugadorSiFalta();
+
         if (camaraCombatePorDefecto != null)
         {
             EstablecerPrioridad(camaraCombatePorDefecto, prioridadInactiva);
@@ -156,6 +164,24 @@ public class DirectorCamaras : MonoBehaviour
         else
         {
             VolverACamaraPrincipal();
+        }
+    }
+
+    private void AsignarObjetivoJugadorSiFalta()
+    {
+        if (!autoAsignarJugador || camaraPrincipal == null || camaraPrincipal.Target.TrackingTarget != null || string.IsNullOrEmpty(tagJugador))
+        {
+            return;
+        }
+
+        GameObject jugador = GameObject.FindGameObjectWithTag(tagJugador);
+        if (jugador != null)
+        {
+            camaraPrincipal.Target.TrackingTarget = jugador.transform;
+        }
+        else
+        {
+            Debug.LogWarning($"DirectorCamaras: No se encontró un GameObject con el tag '{tagJugador}' para asignar a camaraPrincipal.", this);
         }
     }
 
