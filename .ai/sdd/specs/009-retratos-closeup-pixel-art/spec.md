@@ -12,6 +12,19 @@ Esta feature define el conjunto de retratos pixel art *close-up* definitivos par
 
 El objetivo es reemplazar los retratos placeholder actuales por bustos pixel art de alta definición, expresivos y coherentes con el póster oficial del proyecto y la identidad cromática de cada personaje, habilitando conversaciones grupales claras y con variedad emocional en el prototipo.
 
+### Referencias visuales
+
+Imágenes base aportadas por el equipo para el arte de los retratos (fondo croma verde, `1600×900`, salvo Gachi neutral `1600×1600`). Se mantienen fuera de `Assets/` como material de referencia (`P-006`); el entregable final sigue siendo los `.aseprite` limpios en `Assets/Features/Dialogue/Portraits/`.
+
+- **Juanchi — Neutral:** [juanchi_retrato_neutral_reference.png](references/juanchi_retrato_neutral_reference.png)
+- **Juanchi — Expresiones (`Serio` + `Sorprendido`):** [juanchi_retrato_expresiones_reference.png](references/juanchi_retrato_expresiones_reference.png)
+- **Gachi — Neutral:** [gachi_retrato_neutral_reference.png](references/gachi_retrato_neutral_reference.png)
+- **Gachi — Expresiones (`Serio` + `Sorprendido`):** [gachi_retrato_expresiones_reference.png](references/gachi_retrato_expresiones_reference.png)
+- **Pachi — Neutral:** [pachi_retrato_neutral_reference.png](references/pachi_retrato_neutral_reference.png)
+- **Pachi — Expresiones (`Serio` + `Sorprendido`):** [pachi_retrato_expresiones_reference.png](references/pachi_retrato_expresiones_reference.png)
+
+Las láminas de expresiones muestran `Serio` a la izquierda y `Sorprendido` a la derecha. Las imágenes son guía visual, no arte final.
+
 ### Business Context
 
 - **Valor de producto:** Eleva de inmediato la identidad visual y narrativa del trío protagonista en escenas de diálogo, haciendo reconocibles al instante su personalidad, su rol y su color firma (alineado con las barras de recurso definidas en `F23`).
