@@ -26,15 +26,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: d0f58b04569233f4a8a5d1644474afbb, type: 3}
       propertyPath: m_LocalScale.x
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: d0f58b04569233f4a8a5d1644474afbb, type: 3}
       propertyPath: m_LocalScale.y
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: d0f58b04569233f4a8a5d1644474afbb, type: 3}
       propertyPath: m_LocalScale.z
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: d0f58b04569233f4a8a5d1644474afbb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -130,8 +130,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.014205754, y: 0.16}
-  m_Radius: 0.22622365
+  m_Offset: {x: 0, y: 0.5}
+  m_Radius: 0.45
 --- !u!114 &4292011937513397029
 MonoBehaviour:
   m_ObjectHideFlags: 0

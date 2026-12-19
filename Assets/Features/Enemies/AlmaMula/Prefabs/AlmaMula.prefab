@@ -184,7 +184,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.0005224943, y: -0.25533348}
+  m_Offset: {x: 0, y: -1.6}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -194,7 +194,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.55911565, y: 0.11712611}
+  m_Size: {x: 3.4, y: 0.72}
   m_EdgeRadius: 0
 --- !u!61 &3637280534251607916
 BoxCollider2D:
@@ -230,7 +230,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.0009952784, y: -0.006255582}
+  m_Offset: {x: 0, y: -0.04}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -240,7 +240,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.5596235, y: 0.6151358}
+  m_Size: {x: 3.4, y: 3.85}
   m_EdgeRadius: 0
 --- !u!114 &4748391645362718017
 MonoBehaviour:
@@ -311,18 +311,18 @@ MonoBehaviour:
   capasObstaculos:
     serializedVersion: 2
     m_Bits: 1
-  radioDeteccionObstaculo: 0.35
-  margenObstaculo: 0.1
+  radioDeteccionObstaculo: 1
+  margenObstaculo: 0.2
   parametroCaminando: EstaCaminando
   parametroGrito: Grito
   parametroTelegrafiaEmbestida: TelegrafiaEmbestida
   sobrescribirEmbestidaDesdeInspector: 1
   embestidaDuracionTelegrafia: 0.45
-  embestidaVelocidad: 10
-  embestidaDistanciaMaxima: 6
+  embestidaVelocidad: 12
+  embestidaDistanciaMaxima: 8
   embestidaDuracionMaxima: 0.8
   embestidaDano: 15
-  embestidaRadioImpacto: 0.3
+  embestidaRadioImpacto: 1.1
   embestidaDuracionRecuperacion: 0.5
   embestidaCooldown: 3.5
   embestidaSonidoTelegrafia: {fileID: 0}
@@ -381,7 +381,7 @@ Transform:
   m_GameObject: {fileID: 8182735089706152421}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.182, y: 0.184, z: 0}
+  m_LocalPosition: {x: 1.15, y: 1.15, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
