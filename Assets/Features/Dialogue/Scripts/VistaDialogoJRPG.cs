@@ -216,6 +216,56 @@ public class VistaDialogoJRPG : MonoBehaviour
     }
 
     /// <summary>
+    /// Muestra o actualiza el retrato de un participante en estado atenuado sin alterar el foco del hablante actual.
+    /// </summary>
+    public void PrecargarRetratoAtenuado(
+        int indiceParticipante,
+        ModoPresenciaDialogador modo,
+        Sprite spriteResuelto,
+        bool voltearEnDerecha)
+    {
+        bool usaRetrato = modo == ModoPresenciaDialogador.RetratoIzquierdo || modo == ModoPresenciaDialogador.RetratoDerecho;
+        if (!usaRetrato)
+        {
+            return;
+        }
+
+        if (slotsActivosPorParticipante.TryGetValue(indiceParticipante, out SlotRetratoDialogo slotExistente) && slotExistente != null)
+        {
+            if (spriteResuelto != null)
+            {
+                slotExistente.ActualizarSprite(spriteResuelto);
+            }
+
+            slotExistente.AplicarFoco(false);
+            return;
+        }
+
+        if (spriteResuelto == null || prefabSlotRetrato == null)
+        {
+            return;
+        }
+
+        Transform contenedor = modo == ModoPresenciaDialogador.RetratoIzquierdo
+            ? contenedorIzquierda
+            : contenedorDerecha;
+
+        if (contenedor == null)
+        {
+            return;
+        }
+
+        SlotRetratoDialogo nuevoSlot = Instantiate(prefabSlotRetrato, contenedor, false);
+        nuevoSlot.gameObject.name = $"SlotRetrato_{indiceParticipante}";
+        nuevoSlot.Configurar(
+            spriteResuelto,
+            modo == ModoPresenciaDialogador.RetratoDerecho && voltearEnDerecha,
+            ObtenerOrdenBaseCanvas());
+        nuevoSlot.AplicarFoco(false);
+        slotsActivosPorParticipante[indiceParticipante] = nuevoSlot;
+    }
+
+    /// <summary>
     /// Permite consultar el slot instanciado de un participante para verificación o extensiones.
     /// </summary>
     public bool TryObtenerSlotParticipante(int indiceParticipante, out SlotRetratoDialogo slot)
